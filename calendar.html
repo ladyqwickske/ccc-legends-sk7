@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>cCc Legends SK7 - Calendar</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <script src="perf-debug.js"></script>
+  <script src="config.js"></script>
+  <script src="site-config.js"></script>
+  <script src="portal-shim.js"></script>
+  <script src="portal-auth.js"></script>
+  <script src="help-content.js"></script>
+  <script src="help.js"></script>
+  <style>
+    :root {
+      --primary: #386641;
+      --primary-soft: #bc4749;
+      --primary-strong: #386641;
+      --primary-hover: #2c5234;
+      --accent: #6a994e;
+      --accent-light: #e3eacd;
+      --accent-strong: #2c5234;
+      --accent-deep: #4b7a32;
+      --bg-dark: #2c5234;
+      --bg-card: rgba(251, 246, 233, 0.94);
+      --bg-card-soft: #efe6cb;
+      --bg-page: #f2e8cf;
+      --bg-page-alt: #e4ecc8;
+      --text: #22382a;
+      --text-muted: #5b684f;
+      --success: #4b7a32;
+      --danger: #a8383a;
+      --border: #b5c48e;
+      --gold: #386641;
+      --gold-deep: #6a994e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, var(--bg-page-alt) 0%, var(--bg-page) 55%, #f1d8cc 100%);
+      color: var(--text); min-height: 100vh; background-attachment: fixed;
+      padding: 60px 8px 80px 8px;
+    }
+    .tab-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      display: flex; justify-content: center; background: rgba(44, 82, 52, 0.96);
+      border-bottom: 2px solid var(--gold-deep);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .tab-nav a {
+      color: var(--text-muted); text-decoration: none; padding: 12px 18px;
+      font-size: 0.95em; font-weight: 500; border-bottom: 3px solid transparent;
+    }
+    .tab-nav a:hover { color: var(--primary-soft); }
+    .tab-nav a.active { color: var(--gold); border-bottom-color: var(--gold); }
+    .nav-icon { width: 18px; height: 18px; vertical-align: middle; margin-right: 4px; }
+    .login-bar {
+      position: fixed; top: 0; right: 8px; z-index: 1001;
+      display: flex; align-items: center; gap: 8px; padding: 8px;
+    }
+    .login-bar .user-email { font-size: 0.8em; color: var(--primary-soft); }
+    .login-bar button {
+      background: var(--primary); color: #ffffff; border: none; border-radius: 6px;
+      padding: 6px 14px; cursor: pointer; font-weight: 600; font-size: 0.85em;
+    }
+    .login-bar .logout-btn { background: var(--accent-light); color: var(--accent-deep); }
+    .container {
+      max-width: 1100px; margin: 0 auto; background: var(--bg-card);
+      border-radius: 16px; box-shadow: 0 12px 30px rgba(56, 102, 65,0.12); padding: 24px 16px; border: 1px solid rgba(106, 153, 78,0.45);
+    }
+    h1 { color: var(--gold); text-align: center; margin-bottom: 4px; font-size: 1.8em; }
+    .site-logo { width: 64px; height: 64px; display: block; margin: 0 auto 8px auto; }
+    .subtitle { text-align: center; color: var(--text-muted); margin-bottom: 16px; font-size: 0.9em; }
+
+    /* Month Navigation */
+    .month-nav {
+      display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 16px;
+    }
+    .month-nav button {
+      background: var(--bg-card-soft); color: var(--primary-soft); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 16px; cursor: pointer; font-size: 1.1em;
+    }
+    .month-nav button:hover { background: var(--accent-light); }
+    .month-nav .month-label { font-size: 1.3em; font-weight: 600; color: var(--primary-soft); min-width: 180px; text-align: center; }
+
+    /* Calendar Grid */
+    .calendar-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px;
+    }
+    .day-header {
+      background: var(--bg-card-soft); color: var(--primary-soft); padding: 8px 4px;
+      text-align: center; font-weight: 600; font-size: 0.85em;
+    }
+    .day-cell {
+      background: #efe6cb; min-height: 80px; padding: 4px;
+      border: 1px solid #d3dbb2; position: relative;
+    }
+    .day-cell.other-month { opacity: 0.3; }
+    .day-cell.today { border-color: var(--primary); background: rgba(106, 153, 78,0.18); }
+    .day-number {
+      font-size: 0.85em; font-weight: 600; color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .today .day-number { color: var(--primary-soft); }
+    .event-dot {
+      display: block; font-size: 0.7em; padding: 1px 4px; margin-bottom: 2px;
+      border-radius: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .event-dot.ev-doomsday        { background: rgba(230,25,93,0.18); color: #c62840; }
+    .event-dot.ev-custom          { background: rgba(124,153,180,0.18); color: var(--primary, #7c99b4); }
+    .event-dot.ev-arachne          { background: rgba(51,204,63,0.18); color: #2e7a34; }
+    .event-dot.ev-slaughter        { background: rgba(255,156,0,0.18); color: #b35a00; }
+    .event-dot.ev-crypting         { background: rgba(51,73,204,0.18); color: #3e4aa0; }
+    .event-dot.ev-crypting-bar      { background: #c5cae9; color: #9fa8da; height: 4px; padding: 0; margin: 1px 0; border-radius: 2px; font-size: 0; cursor: pointer; }
+    .event-dot.ev-ancients         { background: rgba(55,11,244,0.18); color: #4a2bc4; }
+    .event-dot.ev-great-hunt       { background: rgba(185,51,204,0.18); color: #8a2ca0; }
+    .event-dot.ev-kvk              { background: rgba(219,55,36,0.18); color: #b0321f; }
+    .event-dot.ev-cot              { background: rgba(8,173,247,0.18); color: #0a6fa0; }
+    .event-dot.ev-armageddon       { background: rgba(200,219,36,0.18); color: #6e6a00; }
+    .event-dot.ev-shadow-invasion  { background: rgba(112,51,204,0.18); color: #5a2fa8; }
+    .event-dot.ev-hellforge        { background: rgba(255,195,0,0.18); color: #b84e00; }
+    .event-dot.ev-ragnarok         { background: #efe6cb; color: #7a5c55; }
+    .event-dot.ev-forest-pass      { background: rgba(51,204,63,0.18); color: #2e7a34; }
+    .event-dot.ev-olympus          { background: rgba(200,219,36,0.18); color: #7a6500; }
+    .event-dot.ev-dark-omens       { background: rgba(185,51,204,0.18); color: #0e7c80; }
+    .event-dot.ev-dawn-season      { background: rgba(8,173,247,0.18); color: #0a6fa0; }
+    .event-dot.ev-prime-arena      { background: rgba(230,25,93,0.18); color: #b0285f; }
+    .event-dot.ev-lucky-bazaar     { background: rgba(133,204,51,0.18); color: #4a7a1c; }
+    .event-dot.ev-sands            { background: rgba(255,195,0,0.18); color: #6d5047; }
+
+    .event-dot.ev-ends { opacity: 0.65; }
+
+    /* Event Detail Popup */
+    .event-popup {
+      display: none; position: fixed; top: 50%; left: 50%;
+      transform: translate(-50%, -50%); z-index: 2000;
+      background: #fffcf3; border: 2px solid var(--primary);
+      border-radius: 12px; padding: 20px; min-width: 300px; max-width: 500px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    }
+    .event-popup h3 { color: var(--primary-soft); margin-bottom: 8px; }
+    .event-popup .detail { margin-bottom: 6px; color: var(--text-muted); font-size: 0.9em; }
+    .event-popup .detail strong { color: var(--text); }
+    .popup-overlay {
+      display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.2); z-index: 1999;
+    }
+    .btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 8px;
+      padding: 8px 16px; cursor: pointer; font-weight: 600; font-size: 0.9em;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn.secondary { background: var(--accent-light); color: var(--accent-deep); }
+
+    /* Upcoming Events List */
+    .upcoming { margin-top: 20px; }
+    details.upcoming > summary { cursor: pointer; list-style: none; }
+    details.upcoming > summary::-webkit-details-marker { display: none; }
+    details.upcoming > summary h3 { display: inline; }
+    details.upcoming > summary::before { content: '▸ '; color: var(--primary-soft); }
+    details.upcoming[open] > summary::before { content: '▾ '; }
+    .upcoming-count { font-size: 0.75em; font-weight: 400; color: var(--text-muted); }
+    .upcoming h3 { color: var(--primary-soft); margin-bottom: 8px; }
+    .upcoming-item {
+      background: #efe6cb; border-radius: 8px; padding: 10px 14px;
+      margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;
+      border: 1px solid var(--border);
+    }
+    .upcoming-item .event-name { font-weight: 600; }
+    .upcoming-item .event-dates { font-size: 0.85em; color: var(--text-muted); }
+    /* Voltron's forest and mini tournaments (the season kingdom's rotation), next to the calendar */
+    .container:has(.cal-side:not([style*="display: none"])) { max-width: 1440px; }
+    .cal-layout { display: flex; gap: 18px; align-items: flex-start; }
+    .cal-main { flex: 1 1 auto; min-width: 0; }
+    .cal-side { flex: 0 0 300px; max-width: 300px; }
+    @media (max-width: 900px) {
+      .cal-layout { flex-direction: column; }
+      .cal-side { flex-basis: auto; max-width: none; width: 100%; }
+    }
+    .rotation-list { margin-bottom: 16px; }
+    .rotation-list h3 { color: var(--primary-soft); margin: 0 0 8px; font-size: 1.05em; }
+    .rotation-item { display: flex; flex-direction: column; gap: 2px; }
+    .rotation-item.running { border-left: 4px solid var(--primary-soft); font-size: 1.02em; }
+    .rotation-next > summary { cursor: pointer; font-size: 0.85em; color: var(--text-muted); margin: 2px 0 6px; }
+    .rotation-when { font-size: 0.85em; color: var(--text-muted); }
+    .rotation-state { font-size: 0.8em; font-weight: 600; color: var(--primary-soft); }
+    .rotation-more { margin-top: 4px; background: none; border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 0.85em; }
+
+    .loading { text-align: center; padding: 40px; color: var(--text-muted); }
+    .spinner {
+      display: inline-block; width: 24px; height: 24px;
+      border: 3px solid var(--border); border-top-color: var(--primary);
+      border-radius: 50%; animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 3000;
+      background: #fffcf3; color: var(--text); padding: 12px 20px;
+      border-radius: 8px; font-size: 0.9em; display: none;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+    }
+    .toast.success { border-left: 4px solid var(--success); }
+    .toast.error { border-left: 4px solid var(--danger); }
+    .nav-links { display: flex; }
+    .hamburger {
+      display: none; background: none; border: none; cursor: pointer; padding: 8px;
+      flex-direction: column; gap: 4px;
+    }
+    .hamburger span {
+      display: block; width: 22px; height: 2px; background: var(--primary); border-radius: 2px;
+    }
+    @media (max-width: 600px) {
+      body { padding: 50px 4px 70px 4px; }
+      .tab-nav { flex-wrap: wrap; padding: 0 8px; align-items: center; }
+      .hamburger { display: flex; }
+      .login-bar {
+        position: static; flex: 1; justify-content: flex-end;
+        padding: 4px 0; gap: 6px;
+      }
+      .nav-links { display: none; width: 100%; flex-direction: column; order: 10; }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 10px 12px; font-size: 0.9em; border-bottom: 1px solid var(--border); }
+      .day-cell { min-height: 50px; }
+      .event-dot { font-size: 0.6em; }
+      .month-nav .month-label { font-size: 1em; min-width: 140px; }
+    }
+
+    /* Phones: the month always fits the screen. A day's events are coloured bars (no room for
+       names); tapping a day lists them in full under the calendar (today is picked at first). */
+    .day-agenda { display: none; }
+    @media (max-width: 600px) {
+      .container { padding: 16px 8px; }
+      .calendar-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; }
+      .day-header { font-size: 0.72em; padding: 6px 0; }
+      .day-cell { min-width: 0; min-height: 52px; padding: 3px 3px 4px; cursor: pointer; }
+      .day-cell .day-number { font-size: 0.8em; margin-bottom: 3px; }
+      .day-cell .event-dot { height: 5px; padding: 0; margin: 0 0 2px; font-size: 0; border-radius: 3px;
+        background: currentColor !important; pointer-events: none; }
+      .day-cell.selected { outline: 2px solid var(--primary); outline-offset: -2px; }
+      .day-agenda { display: block; margin: 12px 0 4px; }
+      .day-agenda h4 { color: var(--primary); font-size: 0.95em; margin: 0 0 8px; }
+      .day-agenda .event-dot { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        font-size: 0.9em; padding: 9px 12px; margin: 0 0 6px; border-radius: 8px; white-space: normal; }
+      .day-agenda .agenda-tag { font-size: 0.78em; opacity: 0.8; white-space: nowrap; }
+      .day-agenda .agenda-empty { color: var(--text-muted); font-size: 0.85em; }
+      .month-nav { gap: 6px; flex-wrap: wrap; }
+      .month-nav button { padding: 6px 12px; }
+      .month-nav .month-label { min-width: 0; flex: 1 1 auto; font-size: 1em; }
+      .upcoming-item { flex-direction: column; align-items: flex-start; gap: 2px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="tab-nav">
+  <button class="hamburger" id="hamburgerBtn" onclick="document.getElementById('navLinks').classList.toggle('open')"><span></span><span></span><span></span></button>
+  <div class="login-bar">
+    <span class="user-email" id="userEmail" style="display:none"></span>
+    <button id="loginBtn" onclick="handleLogin()">🔑 Login</button>
+    <button id="logoutBtn" class="logout-btn" style="display:none" onclick="handleLogout()">Logout</button>
+  </div>
+  <div class="nav-links" id="navLinks">
+    <a href="dashboard.html"><img src="chest.png" class="nav-icon" alt=""> Dashboard</a>
+    <a href="events.html" id="navEvents" style="display:none"><img src="events.png" class="nav-icon" alt=""> Events</a>
+    <a href="members.html" id="navMembers" style="display:none"><img src="members.png" class="nav-icon" alt=""> Members</a>
+    <a href="profiling.html" id="navProfiling" style="display:none"><img src="profiling.png" class="nav-icon" alt=""> Profiling</a>
+    <a href="warnings.html"  id="navWarnings" style="display:none"><img src="warning.png" class="nav-icon" alt=""> Warnings</a>
+    <a href="resources.html" id="navResources" style="display:none"><img src="resources.png" class="nav-icon" alt=""> Resources</a>
+    <a href="calendar.html" class="active"><img src="calendar.png" class="nav-icon" alt=""> Calendar</a>
+    <a href="bank.html" id="navBank" style="display:none"><img src="bank.png" class="nav-icon" alt=""> Bank</a>
+    <a href="admin.html"><img src="admin.png" class="nav-icon" alt=""> Admin</a>
+  </div>
+</nav>
+
+<div class="container">
+  <img src="calendar.png" alt="cCc Legends SK7" class="site-logo">
+  <h1>Calendar</h1>
+  <p class="subtitle">Event Schedule Overview</p>
+
+  <div class="cal-layout">
+  <div class="cal-main">
+  <div class="month-nav">
+    <button onclick="changeMonth(-1)">◀</button>
+    <span class="month-label" id="monthLabel"></span>
+    <button onclick="changeMonth(1)">▶</button>
+    <button class="btn secondary" onclick="goToday()">Today</button>
+  </div>
+
+  <div class="loading" id="loadingDiv"><div class="spinner"></div><br>Loading events...</div>
+
+  <div class="calendar-grid" id="calendarGrid" style="display:none">
+    <div class="day-header">Mon</div>
+    <div class="day-header">Tue</div>
+    <div class="day-header">Wed</div>
+    <div class="day-header">Thu</div>
+    <div class="day-header">Fri</div>
+    <div class="day-header">Sat</div>
+    <div class="day-header">Sun</div>
+  </div>
+  </div>
+
+  <!-- Voltron's forest and mini tournaments next to the calendar: two lists, the running one on
+       top, gone once they're over -->
+  <aside class="cal-side" id="rotationSection" style="display:none">
+    <div class="rotation-list" id="rotationForest"></div>
+    <div class="rotation-list" id="rotationMini"></div>
+  </aside>
+  </div>
+
+  <!-- Upcoming Events -->
+  <details class="upcoming" id="upcomingSection">
+    <summary><h3>📌 Upcoming &amp; Active Events <span class="upcoming-count" id="upcomingCount"></span></h3></summary>
+    <div id="upcomingList"></div>
+  </details>
+
+</div>
+
+<!-- Event Detail Popup -->
+<div class="popup-overlay" id="popupOverlay" onclick="closePopup()"></div>
+<div class="event-popup" id="eventPopup">
+  <h3 id="popupTitle"></h3>
+  <div class="detail"><strong>Type:</strong> <span id="popupType"></span></div>
+  <div class="detail"><strong>Dates:</strong> <span id="popupDates"></span></div>
+  <div class="detail" id="popupMethodRow"><strong>Method:</strong> <span id="popupMethod"></span></div>
+  <div class="detail" id="popupTargetRow"><strong>Target:</strong> <span id="popupTarget"></span></div>
+  <div class="detail" id="popupStatusRow" style="display:none"><strong>Status:</strong> <span id="popupStatus"></span></div>
+  <br>
+  <button class="btn secondary" onclick="closePopup()">Close</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let eventsData = [];
+  let currentYear, currentMonth;
+  let isLoggedIn = false;
+  let currentUser = null;
+
+  const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  // ── Recurring event definitions (cCc Legends SK7, seasonal kingdom) ──────────────
+  // A 5-day cycle; every tournament every cycle, one game day each. The dates are game days
+  // (a tournament starting at the 17:00 UTC reset shows on the next day). The same rhythm as the
+  // database Worker's calendar profile 'sk' (src/calendar-profiles.js): change both together.
+  // First dates: the cCc SK6 rhythm, started on Ruthless Slaughter = 2026-11-10 (to be confirmed).
+   var RECURRING = [
+      { title: 'Ruthless Slaughter', firstStart: '2026-11-10', duration: 1, interval: 5, color: 'ev-slaughter',       category: 'Daily Event', description: 'Ruthless Slaughter — the first day of each 5-day period.' },
+      { title: 'The Great Hunt',     firstStart: '2026-11-11', duration: 1, interval: 5, color: 'ev-great-hunt',      category: 'Daily Event', description: 'The Great Hunt — every 5 days.' },
+      { title: 'KvK',                firstStart: '2026-11-11', duration: 1, interval: 5, color: 'ev-kvk',             category: 'Major Event', description: 'Kingdom vs Kingdom — every 5 days.' },
+      { title: 'Doomsday',           firstStart: '2026-11-12', duration: 1, interval: 5, color: 'ev-doomsday',        category: 'Daily Event', description: 'Doomsday — every 5 days.' },
+      { title: 'Ancients',           firstStart: '2026-11-11', duration: 2, interval: 5, color: 'ev-ancients',        category: 'Daily Event', description: 'Ancients — 2 days every 5 days (Towers day 1, Tin Man day 2).' },
+      { title: 'HellForge',          firstStart: '2026-11-12', duration: 1, interval: 5, color: 'ev-hellforge',       category: 'Major Event', description: 'HellForge — every 5 days.' },
+      { title: 'CoT',                firstStart: '2026-11-12', duration: 1, interval: 5, color: 'ev-cot',             category: 'Major Event', description: 'Clash for the Throne — every 5 days.' },
+      { title: 'Arachne\'s Swarm',   firstStart: '2026-11-13', duration: 1, interval: 5, color: 'ev-arachne',         category: 'Daily Event', description: 'Arachne\'s Swarm — every 5 days.' },
+      { title: 'Armageddon',         firstStart: '2026-11-13', duration: 1, interval: 5, color: 'ev-armageddon',      category: 'Major Event', description: 'Armageddon — one game day, every 5 days.' },
+      { title: 'Ragnarok',           firstStart: '2026-11-14', duration: 1, interval: 5, color: 'ev-ragnarok',        category: 'Major Event', description: 'Ragnarok — one game day, every 5 days.' },
+      { title: 'Shadow Invasion',    firstStart: '2026-11-15', duration: 1, interval: 5, color: 'ev-shadow-invasion', category: 'Major Event', description: 'Shadow Invasion — every 5 days.' },
+      { title: 'Forest Pass',        firstStart: '2026-11-11', duration: 1, interval: 7, color: 'ev-forest-pass',     category: 'Weekly Event', description: 'Forest Pass — resets every Wednesday.' },
+    ];
+
+
+  function parseDateLocal(s) { const p = s.split('-'); return new Date(Date.UTC(+p[0], +p[1]-1, +p[2])); }
+  function fmtDateLocal(d) {
+    return d.getUTCFullYear() + '-' + String(d.getUTCMonth()+1).padStart(2,'0') + '-' + String(d.getUTCDate()).padStart(2,'0');
+  }
+  /* ── Voltron's tournament calendar (getVoltronCalendar: stored daily by the chesttracker) ──
+     Its tournaments → the titles above. The page shows game days: a tournament starting at the
+     17:00 UTC reset counts from the next day to its end day (offset 1); Ancients' Towers day is
+     the day Rise of the Ancients starts (offset 0); CoT's two phases are one 2-day event. */
+  const VOLTRON_TITLES = {
+    'doomsday': { title: 'Doomsday' }, "arachne's swarm": { title: 'Arachne\'s Swarm' },
+    'ruthless slaughter': { title: 'Ruthless Slaughter' }, 'rise of the ancients': { title: 'Ancients', offset: 0 },
+    'thirst for battle': { title: 'Thirst for Battle' }, 'the great hunt': { title: 'The Great Hunt' },
+    'clash of kingdoms': { title: 'KvK' }, 'clash for the throne': { title: 'CoT' },
+    'armageddon': { title: 'Armageddon' }, 'dark omens': { title: 'Dark Omens' }, 'shadow invasion': { title: 'Shadow Invasion' },
+    'hellforge': { title: 'HellForge' }, 'trials of olympus': { title: 'Olympus' }, 'ragnarök': { title: 'Ragnarok' }, 'ragnarok': { title: 'Ragnarok' },
+    'dawn of the season': { title: 'Dawn of the Season' }, 'prime arena': { title: 'Prime Arena' }, 'lucky bazaar': { title: 'Lucky Bazaar' }, 'sands of eternity': { title: 'Sands of Eternity' }
+  };
+  let VOLTRON = {};          // title → [{ start: Date, end: Date }] (UTC dates)
+  let VOLTRON_INFO = null;   // { kingdom, syncedAt }
+  function setVoltronCalendar(res) {
+    const raw = {};
+    (res && res.occurrences || []).forEach(o => {
+      const map = VOLTRON_TITLES[String(o.name || '').trim().toLowerCase()];
+      if (map && o.end > o.start) (raw[map.title] = raw[map.title] || []).push({ s: o.start, e: o.end, offset: map.offset === undefined ? 1 : map.offset });
+    });
+    const dayOf = sec => { const d = new Date(sec * 1000); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
+    const byTitle = {};
+    for (const def of RECURRING) {
+      const list = (raw[def.title] || []).sort((a, b) => a.s - b.s);
+      const merged = [];
+      for (const o of list) { const last = merged[merged.length - 1]; if (last && o.s <= last.e) last.e = Math.max(last.e, o.e); else merged.push({ ...o }); }
+      if (!merged.length) continue;
+      byTitle[def.title] = merged.map(o => {
+        if (def.voltronOnly) {   // game day of a moment: its UTC date 7 h later (reset 17:00 UTC)
+          const vs = dayOf(o.s + 7 * 3600);
+          return { start: new Date(vs), end: new Date(Math.max(vs, dayOf(o.e + 7 * 3600 - 1))) };
+        }
+        const start = dayOf(o.s) + o.offset * 86400000;
+        const end = Math.max(start, Math.min(dayOf(o.e), start + (def.duration - 1) * 86400000));
+        return { start: new Date(start), end: new Date(end) };
+      });
+    }
+    VOLTRON = byTitle;
+    VOLTRON_INFO = res && res.occurrences && res.occurrences.length ? { kingdom: res.kingdom, syncedAt: res.syncedAt } : null;
+  }
+  /* ── This clan's own event schedule (Events page → 🗓️ Schedule, getEventSchedule) ──
+     Once the clan has saved one, its tournaments replace the rhythm above. The schedule counts
+     from the 17:00 UTC reset that starts a tournament; the page shows its game days: from the
+     next day, one day shorter (a 1-day entry stays on its day). Entries that aren't one of the
+     default schedule's tournaments (KvK, the crypting days, Voltron-only events, …) stay. */
+  var SCHEDULE_PAGE_TITLES = { 'arachne': 'Arachne\'s Swarm', 'shadow city': 'Shadow Invasion', 'hellforge': 'HellForge' };
+  var LAST_VOLTRON = null;
+  function applyClanSchedule(res) {
+    if (!res || !res.success || res.source !== 'saved' || !res.schedule) return false;
+    var key = function (t) { return String(t).toLowerCase(); };
+    var pageTitle = function (t) { return SCHEDULE_PAGE_TITLES[key(t)] || String(t); };
+    var own = {};
+    RECURRING.forEach(function (d) { own[key(d.title)] = d; });
+    var defaults = {};
+    ((res.defaultSchedule && res.defaultSchedule.recurring) || []).forEach(function (r) { defaults[key(pageTitle(r.title))] = true; });
+    var mine = res.schedule.recurring.map(function (r) {
+      var title = pageTitle(r.title), look = own[key(title)] || {};
+      var shift = r.duration > 1 ? 1 : 0, days = r.duration - shift;
+      var p = String(r.firstStart).split('-'), first = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]) + shift * 86400000);
+      var ymd = first.getUTCFullYear() + '-' + String(first.getUTCMonth() + 1).padStart(2, '0') + '-' + String(first.getUTCDate()).padStart(2, '0');
+      return { title: title, firstStart: ymd, duration: days, interval: r.interval, color: look.color || 'ev-custom', category: look.category || 'Tournament',
+        description: title + ' — ' + (days > 1 ? days + '-day event, ' : '') + 'every ' + r.interval + ' days.' };
+    });
+    var taken = {};
+    mine.forEach(function (d) { taken[key(d.title)] = true; });
+    RECURRING = mine.concat(RECURRING.filter(function (d) { return !taken[key(d.title)] && !defaults[key(d.title)]; }));
+    return true;
+  }
+  function loadClanSchedule() {
+    if (!window.GAS_WEB_APP_URL) return;
+    fetch(window.GAS_WEB_APP_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'getEventSchedule' }) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!applyClanSchedule(res)) return;
+        if (LAST_VOLTRON && typeof setVoltronCalendar === 'function') setVoltronCalendar(LAST_VOLTRON);
+        loadEvents();
+      })
+      .catch(function () { /* the schedule above */ });
+  }
+  function loadVoltronCalendar() {
+    if (!window.GAS_WEB_APP_URL) return;
+    fetch(window.GAS_WEB_APP_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'getVoltronCalendar' }) })
+      .then(r => r.json())
+      .then(res => { if (res && res.success) { LAST_VOLTRON = res; setVoltronCalendar(res); loadEvents(); setRotation(res.rotation); } })
+      .catch(() => { /* no Voltron calendar: the recurring rhythm only */ });
+  }
+
+  // A title on Voltron's calendar uses its dates, and continues the rhythm after the last one.
+  function expandRecurring(rangeStartDate, rangeEndDate) {
+    const events = [];
+    for (const def of RECURRING) {
+      const first = parseDateLocal(def.firstStart);
+      const dur = def.duration;
+      const interval = def.interval;
+      const known = VOLTRON[def.title];
+      let occ;
+      if (known && known.length) {
+        const note = ' Dates from the game calendar' + (VOLTRON_INFO && VOLTRON_INFO.kingdom ? ' (kingdom ' + VOLTRON_INFO.kingdom + ')' : '') + '.';
+        for (const o of known) {
+          if (o.start <= rangeEndDate && o.end >= rangeStartDate) {
+            events.push({
+              eventName: def.title, startDate: fmtDateLocal(o.start), endDate: fmtDateLocal(o.end),
+              eventType: def.category, participationMethod: def.color,
+              duration: Math.round((o.end - o.start) / 86400000) + 1, targetPoints: '-',
+              _recurring: true, _description: def.description + note
+            });
+          }
+        }
+        occ = new Date(known[known.length - 1].start.getTime() + interval * 86400000);
+      }
+      if (def.voltronOnly) continue;   // no rhythm: Voltron's dates only
+      if (!(known && known.length)) {
+        const diffDays = Math.floor((rangeStartDate - first) / 86400000);
+        const skipCount = diffDays > 0 ? Math.floor(diffDays / interval) : 0;
+        occ = new Date(first.getTime() + skipCount * interval * 86400000);
+      }
+      for (let safety = 0; safety < 200; safety++) {
+        const occEnd = new Date(occ.getTime() + (dur - 1) * 86400000);
+        if (occ > rangeEndDate) break;
+        if (occEnd >= rangeStartDate) {
+          events.push({
+            eventName: def.title,
+            startDate: fmtDateLocal(occ),
+            endDate: fmtDateLocal(occEnd),
+            eventType: def.category,
+            participationMethod: def.color,
+            duration: def.duration,
+            targetPoints: '-',
+            _recurring: true,
+            _description: def.description
+          });
+        }
+        occ = new Date(occ.getTime() + interval * 86400000);
+      }
+    }
+    return events;
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const now = new Date();
+    currentYear = now.getUTCFullYear();
+    currentMonth = now.getUTCMonth();
+    checkLoginState();
+    loadEvents();
+    loadVoltronCalendar();
+    loadClanSchedule();
+  });
+
+  // AUTH (identical pattern)
+  function checkLoginState() {
+    const stored = localStorage.getItem('sk7l_auth');
+    if (stored) {
+      try {
+        const auth = JSON.parse(stored);
+        if (auth.email && auth.allowed) { isLoggedIn = true; currentUser = auth; updateLoginUI(); }
+      } catch (e) {}
+    }
+  }
+  function handleLogin() {
+    if (!document.getElementById('gsi-script')) {
+      const s = document.createElement('script'); s.id = 'gsi-script';
+      s.src = 'https://accounts.google.com/gsi/client';
+      s.onload = () => { google.accounts.id.initialize({ client_id: SITE_CONFIG.googleClientId, callback: handleGoogleCallback }); google.accounts.id.prompt(); };
+      document.head.appendChild(s);
+    } else { google.accounts.id.prompt(); }
+  }
+  async function handleGoogleCallback(response) {
+    try {
+      const res = await fetch(window.GAS_WEB_APP_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: response.credential }) });
+      const data = await res.json();
+      if (data.success && data.email) {
+        const vRes = await fetch(window.GAS_WEB_APP_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'api', fn: 'verifyGoogleLogin', args: [{ email: data.email }] }) });
+        const vData = await vRes.json();
+        const auth = vData.data || vData;
+        if (auth.success && auth.allowed) {
+          isLoggedIn = true; currentUser = { email: data.email, allowed: true };
+          localStorage.setItem('sk7l_auth', JSON.stringify(currentUser));
+          updateLoginUI(); showToast('Logged in', 'success');
+        } else { showToast('Access denied', 'error'); }
+      }
+    } catch (err) { showToast('Login error', 'error'); }
+  }
+  function handleLogout() { isLoggedIn = false; currentUser = null; localStorage.removeItem('sk7l_auth'); updateLoginUI(); }
+  function updateLoginUI() {
+    document.getElementById('userEmail').textContent = isLoggedIn ? currentUser.email : '';
+    document.getElementById('userEmail').style.display = isLoggedIn ? 'inline' : 'none';
+    document.getElementById('loginBtn').style.display = isLoggedIn ? 'none' : 'inline';
+    document.getElementById('logoutBtn').style.display = isLoggedIn ? 'inline' : 'none';
+    // Show/hide protected nav links
+    document.getElementById('navEvents').style.display = isLoggedIn ? '' : 'none';
+    document.getElementById('navMembers').style.display = isLoggedIn ? '' : 'none';
+    document.getElementById('navProfiling').style.display = isLoggedIn ? '' : 'none';
+    document.getElementById('navWarnings').style.display = isLoggedIn ? '' : 'none';
+    document.getElementById('navBank').style.display = isLoggedIn ? '' : 'none';
+    document.getElementById('navResources').style.display = isLoggedIn ? '' : 'none';
+  }
+
+  // LOAD EVENTS (recurring only — backend events are managed on the Events page)
+  function loadEvents() {
+    const rangeStart = new Date(Date.UTC(currentYear, currentMonth - 1, 1));
+    const rangeEnd = new Date(Date.UTC(currentYear, currentMonth + 2, 0));
+    eventsData = expandRecurring(rangeStart, rangeEnd);
+    document.getElementById('loadingDiv').style.display = 'none';
+    document.getElementById('calendarGrid').style.display = 'grid';
+    renderCalendar();
+    renderUpcoming();
+  }
+
+  // CALENDAR RENDERING
+  function changeMonth(delta) {
+    currentMonth += delta;
+    if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+    const rangeStart = new Date(Date.UTC(currentYear, currentMonth - 1, 1));
+    const rangeEnd = new Date(Date.UTC(currentYear, currentMonth + 2, 0));
+    eventsData = expandRecurring(rangeStart, rangeEnd);
+    renderCalendar();
+    renderUpcoming();
+  }
+  function goToday() {
+    const now = new Date();
+    currentYear = now.getUTCFullYear(); currentMonth = now.getUTCMonth();
+    renderCalendar();
+  }
+
+  function renderCalendar() {
+    document.getElementById('monthLabel').textContent = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
+    const grid = document.getElementById('calendarGrid');
+
+    // Remove old day cells (keep 7 headers)
+    while (grid.children.length > 7) grid.removeChild(grid.lastChild);
+
+    const firstDay = new Date(Date.UTC(currentYear, currentMonth, 1));
+    const lastDay = new Date(Date.UTC(currentYear, currentMonth + 1, 0));
+    // Monday=0 adjustment (JS: 0=Sun)
+    let startDow = firstDay.getUTCDay() - 1;
+    if (startDow < 0) startDow = 6;
+
+    const today = new Date();
+    const todayStr = formatDate(today);
+
+    // Fill leading days from previous month
+    const prevMonthLast = new Date(Date.UTC(currentYear, currentMonth, 0)).getUTCDate();
+    for (let i = startDow - 1; i >= 0; i--) {
+      const day = prevMonthLast - i;
+      const dateStr = formatDate(new Date(Date.UTC(currentYear, currentMonth - 1, day)));
+      grid.appendChild(createDayCell(day, dateStr, true));
+    }
+
+    // Current month days
+    for (let d = 1; d <= lastDay.getUTCDate(); d++) {
+      const dateStr = formatDate(new Date(Date.UTC(currentYear, currentMonth, d)));
+      const isToday = dateStr === todayStr;
+      grid.appendChild(createDayCell(d, dateStr, false, isToday));
+    }
+
+    // Fill trailing days
+    const totalCells = grid.children.length - 7;
+    const remaining = (7 - (totalCells % 7)) % 7;
+    for (let d = 1; d <= remaining; d++) {
+      const dateStr = formatDate(new Date(Date.UTC(currentYear, currentMonth + 1, d)));
+      grid.appendChild(createDayCell(d, dateStr, true));
+    }
+  }
+
+  function createDayCell(dayNum, dateStr, isOtherMonth, isToday) {
+    const cell = document.createElement('div');
+    cell.className = 'day-cell' + (isOtherMonth ? ' other-month' : '') + (isToday ? ' today' : '');
+    cell.dataset.date = dateStr;
+    cell.innerHTML = `<div class="day-number">${dayNum}</div>`;
+
+    // Find events that span this date
+    eventsData.forEach(ev => {
+      if (ev.startDate && ev.endDate && dateStr >= ev.startDate && dateStr <= ev.endDate) {
+        const dot = document.createElement('span');
+        const colorClass = (ev.participationMethod || 'manual-entry').replace(' ', '-');
+        if (ev.eventName === 'Crypting Period' || ev.eventName === 'Forest Pass') {
+          // Multi-day period: show start/bar/end
+          if (dateStr === ev.startDate) {
+            dot.className = 'event-dot ' + colorClass;
+            dot.textContent = '▶ ' + ev.eventName;
+          } else if (dateStr === ev.endDate) {
+            dot.className = 'event-dot ' + colorClass + ' ev-ends';
+            dot.textContent = ev.eventName + ' ◀';
+          } else {
+            dot.className = 'event-dot ev-crypting-bar ' + colorClass.replace('ev-','ev-') ;
+            dot.title = ev.eventName;
+            dot.style.background = getComputedStyle(document.documentElement).getPropertyValue('--border') || '#d4c9b5';
+          }
+        } else if (ev.duration > 1 && dateStr === ev.startDate) {
+          dot.className = 'event-dot ' + colorClass;
+          dot.textContent = '▶ ' + ev.eventName;
+        } else if (ev.duration > 1 && dateStr === ev.endDate) {
+          dot.className = 'event-dot ' + colorClass + ' ev-ends';
+          dot.textContent = ev.eventName + ' ◀';
+        } else {
+          dot.className = 'event-dot ' + colorClass;
+          dot.textContent = ev.eventName;
+        }
+        dot.onclick = (e) => { e.stopPropagation(); showEventPopup(ev); };
+        cell.appendChild(dot);
+      }
+    });
+    return cell;
+  }
+
+  function formatDate(d) {
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(d.getUTCDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  // FOREST & MINI TOURNAMENTS (getVoltronCalendar → rotation: [{ name, start, end, kind }], UTC
+  // seconds). Shown while running or upcoming; an ended one drops off at the next refresh.
+  let ROTATION = [], rotationAll = { forest: false, mini: false }, rotationOpen = { forest: false, mini: false }, rotationTimer = null;
+  function setRotation(list) {
+    ROTATION = (Array.isArray(list) ? list : []).filter(o => o && o.name && o.end > o.start);
+    renderRotation();
+    if (!rotationTimer && ROTATION.length) rotationTimer = setInterval(renderRotation, 30000);
+  }
+  function rotationIn(sec) {
+    const m = Math.max(0, Math.round(sec / 60)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+    return d ? `${d}d ${h}h` : h ? `${h}h ${mm}m` : `${mm}m`;
+  }
+  function rotationTime(sec, withDay) {
+    return new Date(sec * 1000).toLocaleString(undefined, withDay
+      ? { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }
+      : { hour: '2-digit', minute: '2-digit' });
+  }
+  function rotationItem(o, now) {
+    const running = o.start <= now;
+    return `<div class="upcoming-item rotation-item${running ? ' running' : ''}" style="cursor:pointer" onclick="showRotationPopup(${escapeJsonAttr(o)})">
+          <span class="event-name">${escapeHtml(o.name)}</span>
+          <span class="rotation-when">${escapeHtml(rotationTime(o.start, true))} – ${escapeHtml(rotationTime(o.end, false))}</span>
+          <span class="rotation-state">${running ? 'running · ends in ' + rotationIn(o.end - now) : 'in ' + rotationIn(o.start - now)}</span>
+        </div>`;
+  }
+  function renderRotation() {
+    const box = document.getElementById('rotationSection');
+    if (!box) return;
+    const now = Date.now() / 1000;
+    const live = ROTATION.filter(o => o.end > now);
+    box.style.display = live.length ? '' : 'none';
+    for (const [kind, id, title] of [['forest', 'rotationForest', '🌲 Forest tournaments'], ['mini', 'rotationMini', '⚔️ Mini tournaments']]) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      // the running one(s) on top, then the next ones by start time
+      const items = live.filter(o => o.kind === kind)
+        .sort((a, b) => ((b.start <= now) - (a.start <= now)) || a.start - b.start);
+      if (!items.length) { el.innerHTML = ''; continue; }
+      // shown: what runs now, else the next one; the rest folded away
+      const runningCount = items.filter(o => o.start <= now).length;
+      const top = items.slice(0, Math.max(1, runningCount));
+      const rest = items.slice(top.length);
+      const restShown = rotationAll[kind] ? rest : rest.slice(0, 5);   // the next 5, "Show N more" for the rest
+      const openAttr = rotationOpen[kind] ? ' open' : '';
+      el.innerHTML = `<h3>${title}</h3>` + top.map(o => rotationItem(o, now)).join('') + (rest.length
+        ? `<details class="rotation-next"${openAttr} ontoggle="rotationOpen['${kind}'] = this.open"><summary>Next ${kind === 'forest' ? 'forest' : 'mini'} tournaments (${rest.length})</summary>`
+          + restShown.map(o => rotationItem(o, now)).join('')
+          + (rest.length > restShown.length || rotationAll[kind]
+            ? `<button class="rotation-more" onclick="rotationAll['${kind}'] = !rotationAll['${kind}']; renderRotation();">${rotationAll[kind] ? 'Only the next 5' : `Show ${rest.length - restShown.length} more`}</button>` : '')
+          + '</details>' : '');
+    }
+  }
+  function showRotationPopup(o) {
+    const now = Date.now() / 1000, mins = Math.round((o.end - o.start) / 60);
+    const length = mins >= 60 ? `${Math.floor(mins / 60)}h${mins % 60 ? ' ' + (mins % 60) + 'm' : ''}` : `${mins}m`;
+    document.getElementById('popupTitle').textContent = o.name;
+    document.getElementById('popupType').textContent = o.kind === 'forest' ? 'Forest tournament' : 'Mini tournament';
+    document.getElementById('popupDates').textContent = `${rotationTime(o.start, true)} – ${rotationTime(o.end, true)} (${length})`;
+    document.getElementById('popupStatus').textContent = o.end <= now ? 'over' : o.start <= now ? `running · ends in ${rotationIn(o.end - now)}` : `starts in ${rotationIn(o.start - now)}`;
+    document.getElementById('popupMethodRow').style.display = 'none';
+    document.getElementById('popupTargetRow').style.display = 'none';
+    document.getElementById('popupStatusRow').style.display = '';
+    document.getElementById('popupOverlay').style.display = 'block';
+    document.getElementById('eventPopup').style.display = 'block';
+  }
+
+  // UPCOMING (collapsed; open: what runs now and the next 7 days, "Show all" for the rest)
+  let upcomingAll = false;
+  function renderUpcoming() {
+    const list = document.getElementById('upcomingList');
+    const today = formatDate(new Date());
+    const weekAhead = formatDate(new Date(Date.now() + 7 * 86400000));
+    const upcoming = eventsData
+      .filter(ev => ev.endDate >= today)
+      .sort((a, b) => (a.startDate || '').localeCompare(b.startDate || ''));
+    const running = upcoming.filter(ev => ev.startDate <= today).length;
+    const soon = upcoming.filter(ev => ev.startDate <= weekAhead);
+    const count = document.getElementById('upcomingCount');
+    if (count) count.textContent = `— ${running} running now, ${soon.length - running} more in the next 7 days`;
+
+    if (upcoming.length === 0) {
+      list.innerHTML = '<div style="color:var(--text-muted); padding:10px;">No upcoming events</div>';
+      return;
+    }
+    const shown = upcomingAll ? upcoming : soon;
+    list.innerHTML = shown.map(ev => `
+      <div class="upcoming-item" onclick="showEventPopup(${escapeJsonAttr(ev)})" style="cursor:pointer">
+        <span class="event-name">${escapeHtml(ev.eventName)}</span>
+        <span class="event-dates">${ev.startDate} → ${ev.endDate}</span>
+      </div>
+    `).join('') + (upcoming.length > soon.length
+      ? `<button class="rotation-more" onclick="upcomingAll = !upcomingAll; renderUpcoming();">${upcomingAll ? 'Next 7 days only' : `Show all (${upcoming.length - soon.length} more)`}</button>` : '');
+  }
+
+  // POPUP
+  function showEventPopup(ev) {
+    document.getElementById('popupTitle').textContent = ev.eventName;
+    document.getElementById('popupType').textContent = ev.eventType || '-';
+    document.getElementById('popupDates').textContent = `${ev.startDate} → ${ev.endDate}`;
+    document.getElementById('popupMethod').textContent = ev.participationMethod || '-';
+    document.getElementById('popupTarget').textContent = ev.targetPoints || '-';
+    document.getElementById('popupMethodRow').style.display = '';
+    document.getElementById('popupTargetRow').style.display = '';
+    document.getElementById('popupStatusRow').style.display = 'none';
+    document.getElementById('popupOverlay').style.display = 'block';
+    document.getElementById('eventPopup').style.display = 'block';
+  }
+  function closePopup() {
+    document.getElementById('popupOverlay').style.display = 'none';
+    document.getElementById('eventPopup').style.display = 'none';
+  }
+
+  // UTILITIES
+  function escapeHtml(str) { if (!str) return ''; const d = document.createElement('div'); d.textContent = str; return d.innerHTML; }
+  function escapeJsonAttr(obj) {
+    // JSON inside a double-quoted onclick="…": names with ' (Arachne's Swarm) stay valid
+    return JSON.stringify(obj).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  }
+  function showToast(msg, type) {
+    const t = document.getElementById('toast'); t.textContent = msg;
+    t.className = 'toast ' + (type || ''); t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 3000);
+  }
+</script>
+
+<script>
+/* Phones (≤ 600 px): the month shows each day's events as coloured bars; tapping a day lists
+   them in full under the calendar, and tapping one there opens it as usual. When a month is
+   shown, the day picked before (or today, or the 1st) is listed. */
+(function () {
+  var phone = window.matchMedia('(max-width: 600px)');
+  var grid = document.getElementById('calendarGrid');
+  if (!grid) return;
+  var agenda = document.createElement('div');
+  agenda.className = 'day-agenda';
+  agenda.id = 'dayAgenda';
+  grid.parentNode.insertBefore(agenda, grid.nextSibling);
+  var picked = null;
+  function esc(s) { var d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+  function title(dateStr) {
+    return new Date(dateStr + 'T00:00:00Z').toLocaleDateString(undefined,
+      { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  }
+  function show(cell) {
+    grid.querySelectorAll('.day-cell.selected').forEach(function (c) { c.classList.remove('selected'); });
+    if (!cell || !cell.dataset.date) { agenda.innerHTML = ''; return; }
+    cell.classList.add('selected');
+    picked = cell.dataset.date;
+    agenda.innerHTML = '<h4>' + esc(title(picked)) + '</h4>';
+    var dots = cell.querySelectorAll('.event-dot');
+    if (!dots.length) { agenda.insertAdjacentHTML('beforeend', '<div class="agenda-empty">No events this day.</div>'); return; }
+    dots.forEach(function (dot) {
+      var text = (dot.textContent || '').trim() || dot.title || '', tag = '';
+      if (/^▶\s*/.test(text)) { text = text.replace(/^▶\s*/, ''); tag = 'starts'; }
+      else if (/\s*◀$/.test(text)) { text = text.replace(/\s*◀$/, ''); tag = 'ends'; }
+      else if (dot.classList.contains('ev-crypting-bar')) tag = 'ongoing';
+      var item = document.createElement('div');
+      item.className = dot.className.replace(/\bev-crypting-bar\b|\bev-ends\b/g, '').trim();
+      item.style.cursor = 'pointer';
+      item.innerHTML = '<span>' + esc(text) + '</span>' + (tag ? '<span class="agenda-tag">' + tag + '</span>' : '');
+      item.onclick = function () { if (dot.onclick) dot.onclick({ stopPropagation: function () {} }); };
+      agenda.appendChild(item);
+    });
+  }
+  function pickDefault() {
+    if (!phone.matches) { show(null); return; }
+    show((picked && grid.querySelector('.day-cell[data-date="' + picked + '"]'))
+      || grid.querySelector('.day-cell.today') || grid.querySelector('.day-cell:not(.other-month)'));
+  }
+  grid.addEventListener('click', function (e) {
+    if (!phone.matches) return;
+    var cell = e.target.closest('.day-cell');
+    if (!cell) return;
+    e.stopPropagation();
+    show(cell);
+  }, true);
+  new MutationObserver(pickDefault).observe(grid, { childList: true });
+  if (phone.addEventListener) phone.addEventListener('change', pickDefault); else phone.addListener(pickDefault);
+  pickDefault();
+})();
+</script>
+</body>
+</html>

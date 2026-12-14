@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>cCc Legends SK7 - My Profile</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <script src="perf-debug.js"></script>
+  <script src="config.js"></script>
+  <script src="site-config.js"></script>
+  <script src="portal-shim.js"></script>
+  <script src="portal-auth.js"></script>
+  <script src="help-content.js"></script>
+  <script src="help.js"></script>
+  <style>
+    :root {
+      --primary: #386641;
+      --primary-soft: #bc4749;
+      --primary-hover: #2c5234;
+      --accent: #6a994e;
+      --accent-light: #e3eacd;
+      --accent-deep: #4b7a32;
+      --bg-card: rgba(251, 246, 233, 0.94);
+      --bg-card-soft: #efe6cb;
+      --bg-page: #f2e8cf;
+      --bg-page-alt: #e4ecc8;
+      --text: #22382a;
+      --text-muted: #5b684f;
+      --success: #4b7a32;
+      --danger: #a8383a;
+      --debt: #ef5350;
+      --border: #b5c48e;
+      --gold: #386641;
+      --gold-deep: #6a994e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, var(--bg-page-alt) 0%, var(--bg-page) 55%, #f1d8cc 100%);
+      color: var(--text); min-height: 100vh; background-attachment: fixed; padding: 60px 8px 80px 8px;
+    }
+    .tab-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      display: flex; justify-content: center; gap: 0;
+      background: rgba(44, 82, 52, 0.96); border-bottom: 2px solid var(--gold-deep);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08); padding: 0;
+    }
+    .tab-nav a { color: var(--text-muted); text-decoration: none; padding: 12px 18px; font-size: 0.95em; font-weight: 500; border-bottom: 3px solid transparent; transition: all 0.2s; }
+    .tab-nav a:hover { color: var(--primary-soft); }
+    .tab-nav a.active { color: var(--gold); border-bottom-color: var(--gold); }
+    .nav-icon { width: 18px; height: 18px; vertical-align: middle; margin-right: 4px; }
+    .login-bar { position: fixed; top: 0; right: 8px; z-index: 1001; display: flex; align-items: center; gap: 8px; padding: 8px; }
+    .login-bar .user-email { font-size: 0.8em; color: var(--primary-soft); }
+    .login-bar button { background: var(--primary); color: #ffffff; border: none; border-radius: 6px; padding: 6px 14px; cursor: pointer; font-weight: 600; font-size: 0.85em; }
+    .login-bar button:hover { background: var(--primary-hover); }
+    .login-bar .logout-btn { background: var(--accent-light); color: var(--accent-deep); }
+    .nav-links { display: flex; }
+    .hamburger { display: none; background: none; border: none; cursor: pointer; padding: 8px; flex-direction: column; gap: 4px; }
+    .hamburger span { display: block; width: 22px; height: 2px; background: var(--primary); border-radius: 2px; }
+    .container { max-width: 1040px; margin: 0 auto; background: var(--bg-card); border-radius: 16px; box-shadow: 0 12px 30px rgba(56, 102, 65,0.12); padding: 24px 16px; border: 1px solid rgba(106, 153, 78,0.45); }
+    h1 { color: var(--gold); text-align: center; margin-bottom: 4px; font-size: 1.8em; }
+    h2 { color: var(--primary-soft); font-size: 1.05em; margin: 18px 0 10px; }
+    .site-logo { width: 64px; height: 64px; display: block; margin: 0 auto 8px auto; }
+    .subtitle { text-align: center; color: var(--text-muted); margin-bottom: 16px; font-size: 0.9em; }
+    .account-picker { display: none; max-width: 360px; margin: 0 auto 16px; }
+    label { display: block; font-size: 0.75em; font-weight: 700; color: var(--primary-soft); margin-bottom: 4px; text-transform: uppercase; }
+    select { width: 100%; padding: 9px 11px; background: #fffcf3; border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 0.9em; }
+    .headline { border-radius: 12px; padding: 18px; margin: 16px 0; border: 1px solid var(--border); background: #fffcf3; }
+    .headline .caption { font-size: 0.78em; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 4px; }
+    .headline .amount { font-size: 2.1em; font-weight: 800; overflow-wrap: anywhere; }
+    .headline.savings { background: rgba(51,195,204,0.18); border-color: var(--primary-soft); }
+    .headline.savings .amount { color: var(--success); }
+    .headline.debt { background: rgba(255,0,38,0.18); border-color: #d3dbb2; }
+    .headline.debt .amount { color: var(--debt); }
+    .headline.neutral .amount { color: var(--text-muted); }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 12px 0; }
+    .card { background: linear-gradient(180deg, #fffcf3 0%, var(--bg-card-soft) 100%); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .card .label { color: var(--text-muted); font-size: 0.75em; font-weight: 700; text-transform: uppercase; margin-bottom: 4px; }
+    .card .value { color: var(--text); font-size: 1.25em; font-weight: 800; }
+    .card .sub { color: var(--text-muted); font-size: 0.75em; margin-top: 4px; }
+    .progress-track { height: 10px; background: #efe6cb; border-radius: 5px; overflow: hidden; margin: 4px 0 8px; }
+    .progress-fill { height: 100%; background: var(--primary); }
+    .table-wrap { overflow: auto; max-height: 48vh; border: 1px solid var(--border); border-radius: 8px; background: #fffcf3; margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; font-size: 0.86em; }
+    th { position: sticky; top: 0; background: var(--bg-card-soft); color: var(--primary-soft); padding: 9px 8px; text-align: left; border-bottom: 2px solid var(--gold-deep); z-index: 1; }
+    td { padding: 8px; border-bottom: 1px solid #d3dbb2; }
+    tr:hover { background: rgba(106, 153, 78,0.14); }
+    .positive { color: var(--success); font-weight: 700; }
+    .negative { color: var(--debt); font-weight: 700; }
+    .note, .empty { color: var(--text-muted); font-size: 0.86em; padding: 8px 0; }
+    .loading { text-align: center; padding: 40px; color: var(--text-muted); }
+    .spinner { display: inline-block; width: 24px; height: 24px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .toast { position: fixed; bottom: 20px; right: 20px; z-index: 3000; background: #fffcf3; color: var(--text); padding: 12px 20px; border-radius: 8px; font-size: 0.9em; display: none; box-shadow: 0 2px 12px rgba(0,0,0,0.12); }
+    .toast.success { border-left: 4px solid var(--success); }
+    .toast.error { border-left: 4px solid var(--danger); }
+    @media (max-width: 600px) {
+      body { padding: 50px 4px 70px 4px; }
+      .tab-nav { flex-wrap: wrap; padding: 0 8px; align-items: center; }
+      .hamburger { display: flex; }
+      .login-bar { position: static; flex: 1; justify-content: flex-end; padding: 4px 0; gap: 6px; }
+      .nav-links { display: none; width: 100%; flex-direction: column; order: 10; }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 10px 12px; font-size: 0.9em; border-bottom: 1px solid var(--border); }
+      table { min-width: 560px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="tab-nav">
+  <button class="hamburger" id="hamburgerBtn" onclick="document.getElementById('navLinks').classList.toggle('open')"><span></span><span></span><span></span></button>
+  <div class="login-bar" id="loginBar">
+    <span class="user-email" id="userEmail" style="display:none"></span>
+    <button id="loginBtn" onclick="handleLogin()">Login</button>
+    <button id="logoutBtn" class="logout-btn" style="display:none" onclick="handleLogout()">Logout</button>
+  </div>
+  <div class="nav-links" id="navLinks">
+    <a href="dashboard.html"><img src="chest.png" class="nav-icon" alt=""> Dashboard</a>
+    <a href="events.html"><img src="events.png" class="nav-icon" alt=""> Events</a>
+    <a href="members.html"><img src="members.png" class="nav-icon" alt=""> Members</a>
+    <a href="profiling.html"><img src="profiling.png" class="nav-icon" alt=""> Profiling</a>
+    <a href="warnings.html"><img src="warning.png" class="nav-icon" alt=""> Warnings</a>
+    <a href="resources.html"><img src="resources.png" class="nav-icon" alt=""> Resources</a>
+    <a href="calendar.html"><img src="calendar.png" class="nav-icon" alt=""> Calendar</a>
+    <a href="bank.html"><img src="bank.png" class="nav-icon" alt=""> Bank</a>
+    <a href="admin.html"><img src="admin.png" class="nav-icon" alt=""> Admin</a>
+    <a href="myprofile.html" class="active" id="myProfileTabBtn"><img src="member_profile.png" class="nav-icon" alt=""> My Profile</a>
+  </div>
+</nav>
+
+<div class="container">
+  <img src="member_profile.png" alt="cCc Legends SK7" class="site-logo">
+  <h1>My Profile</h1>
+  <p class="subtitle">Your bank balance, target progress, and recent activity</p>
+
+  <div class="account-picker" id="accountPicker">
+    <label id="accountPickerLabel" for="accountSelect">Linked Member</label>
+    <select id="accountSelect" onchange="onAccountChange()"></select>
+  </div>
+
+  <div id="profileContent"><div class="loading"><div class="spinner"></div><br>Loading profile...</div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let isLoggedIn = false;
+  let currentUser = null;
+  let selectedMember = '';
+
+  document.addEventListener('DOMContentLoaded', () => {
+    checkLoginState();
+    loadProfile();
+  });
+
+  function checkLoginState() {
+    const stored = localStorage.getItem('sk7l_auth');
+    if (stored) {
+      try {
+        currentUser = JSON.parse(stored);
+        isLoggedIn = !!(currentUser && currentUser.email && currentUser.allowed !== false);
+      } catch (e) {}
+    }
+    updateLoginUI();
+  }
+
+  function handleLogin() {
+    if (!document.getElementById('gsi-script')) {
+      const script = document.createElement('script');
+      script.id = 'gsi-script';
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.onload = () => initGoogleLogin();
+      document.head.appendChild(script);
+    } else { initGoogleLogin(); }
+  }
+
+  function initGoogleLogin() {
+    google.accounts.id.initialize({ client_id: SITE_CONFIG.googleClientId, callback: handleGoogleCallback });
+    google.accounts.id.prompt();
+  }
+
+  async function handleGoogleCallback(response) {
+    try {
+      const res = await fetch(window.GAS_WEB_APP_URL, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken: response.credential })
+      });
+      const data = await res.json();
+      if (data.success && data.email) {
+        const verifyRes = await fetch(window.GAS_WEB_APP_URL, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'api', fn: 'verifyGoogleLogin', args: [{ email: data.email }] })
+        });
+        const verifyData = await verifyRes.json();
+        const auth = (verifyData && verifyData.data) ? verifyData.data : verifyData;
+        if (auth && auth.success && auth.allowed) {
+          isLoggedIn = true;
+          currentUser = { email: data.email, allowed: true, role: auth.role, memberName: auth.memberName, memberNames: auth.memberNames || [] };
+          localStorage.setItem('sk7l_auth', JSON.stringify(currentUser));
+          updateLoginUI();
+          showToast('Logged in as ' + data.email, 'success');
+          loadProfile();
+        } else { showToast((auth && (auth.message || auth.debug)) || 'Access denied', 'error'); }
+      }
+    } catch (err) { showToast('Login error: ' + err.message, 'error'); }
+  }
+
+  function handleLogout() {
+    isLoggedIn = false; currentUser = null;
+    localStorage.removeItem('sk7l_auth');
+    localStorage.removeItem('sk7l_portal_role');
+    localStorage.removeItem('sk7l_portal_member');
+    updateLoginUI();
+    renderSignedOut();
+  }
+
+  function updateLoginUI() {
+    document.getElementById('userEmail').textContent = isLoggedIn && currentUser ? currentUser.email : '';
+    document.getElementById('userEmail').style.display = isLoggedIn ? 'inline' : 'none';
+    document.getElementById('loginBtn').style.display = isLoggedIn ? 'none' : 'inline';
+    document.getElementById('logoutBtn').style.display = isLoggedIn ? 'inline' : 'none';
+  }
+
+  function renderSignedOut() {
+    document.getElementById('accountPicker').style.display = 'none';
+    document.getElementById('profileContent').innerHTML = '<div class="empty" style="text-align:center;padding:36px 8px;">Sign in with the Google account linked to your clan name to view your profile.<br><br><button class="btn" onclick="handleLogin()" style="background:var(--primary);color:#fff;border:none;border-radius:8px;padding:10px 22px;font-weight:700;cursor:pointer;">Login</button></div>';
+  }
+
+  function onAccountChange() {
+    selectedMember = document.getElementById('accountSelect').value || '';
+    loadProfile();
+  }
+
+  function renderAccountPicker(names, current, linkedNames) {
+    const picker = document.getElementById('accountPicker');
+    const select = document.getElementById('accountSelect');
+    if (!names || names.length < 2) { picker.style.display = 'none'; return; }
+    const linked = Array.isArray(linkedNames) ? linkedNames : [];
+    const linkedKeys = new Set(linked.map(name => String(name).toLowerCase()));
+    const otherNames = names.filter(name => !linkedKeys.has(String(name).toLowerCase()));
+    const option = name => `<option value="${escapeAttr(name)}"${name === current ? ' selected' : ''}>${escapeHtml(name)}</option>`;
+    document.getElementById('accountPickerLabel').textContent = linked.length > 0 ? 'Profiles' : 'Linked Member';
+    select.innerHTML = linked.length > 0 && otherNames.length > 0
+      ? '<optgroup label="My linked accounts">' + linked.map(option).join('') + '</optgroup>'
+        + '<optgroup label="Other active members">' + otherNames.map(option).join('') + '</optgroup>'
+      : names.map(option).join('');
+    picker.style.display = 'block';
+  }
+
+  async function loadProfile() {
+    const container = document.getElementById('profileContent');
+    if (!isLoggedIn || !currentUser || !currentUser.email) { renderSignedOut(); return; }
+
+    container.innerHTML = '<div class="loading"><div class="spinner"></div><br>Loading profile...</div>';
+    try {
+      const res = await fetch(window.GAS_WEB_APP_URL, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'getMyProfile', email: currentUser.email, memberName: selectedMember })
+      });
+      const payload = await res.json();
+      const data = payload && payload.ok ? payload.data : payload;
+      if (!data || !data.success) {
+        renderAccountPicker(data && data.memberNames, selectedMember, data && data.linkedMemberNames);
+        container.innerHTML = '<div class="empty" style="text-align:center;padding:36px 8px;">' + escapeHtml(data && data.message ? data.message : 'Could not load your profile.') + '</div>';
+        return;
+      }
+      selectedMember = data.memberName;
+      renderAccountPicker(data.memberNames, data.memberName, data.linkedMemberNames);
+      renderProfile(data);
+    } catch (err) {
+      container.innerHTML = '<div class="empty" style="text-align:center;padding:36px 8px;">Error: ' + escapeHtml(err.message) + '</div>';
+    }
+  }
+
+  function renderProfile(data) {
+    const bank = data.bank || {};
+    const balance = Number(bank.totalBalance) || 0;
+    const state = balance > 0 ? 'savings' : (balance < 0 ? 'debt' : 'neutral');
+    const caption = balance > 0 ? 'Silver saved in the bank' : (balance < 0 ? 'Silver owed to the bank' : 'Bank balance');
+
+    let html = '<h2>' + escapeHtml(data.memberName) + '</h2>';
+    html += standingHtml(data.standing) + exemptionsHtml(data.exemptions);
+    html += '<div class="headline ' + state + '"><div class="caption">' + caption + '</div><div class="amount">' + formatNumber(Math.abs(balance)) + '</div></div>';
+    html += '<div class="cards">'
+      + card('Total Deposits', formatNumber(bank.depositsTotal))
+      + card('Total Withdrawals', formatNumber(bank.withdrawalsTotal))
+      + card('Penalties Charged', formatNumber(bank.penaltiesTotal))
+      + card('Transactions', formatInt(bank.transactionCount), bank.lastTimestamp ? 'Last: ' + formatTimestamp(bank.lastTimestamp) : '')
+      + '</div>';
+
+    html += profileScoreHtml(data.profiling);
+
+    const active = data.activePeriod;
+    if (active) {
+      const percent = active.percentComplete == null ? 0 : active.percentComplete;
+      html += '<h2>Current Period</h2><div class="cards">'
+        + card('Period', escapeHtml(active.periodName || 'Current period'), active.startDate + ' to ' + active.endDate)
+        + card('Points Earned', formatInt(active.earnedPoints), formatInt(active.chestCount) + ' chests opened')
+        + card('Target', formatInt(active.target), active.penaltyPoints > 0 ? 'Includes +' + formatInt(active.penaltyPoints) + ' extra points' : 'Standard target')
+        + card('Still Needed', formatInt(active.remaining), percent + '% complete')
+        + '</div><div class="progress-track"><div class="progress-fill" style="width:' + Math.min(100, Math.max(0, percent)) + '%"></div></div>';
+    }
+
+    const pointPenaltyHistory = data.pointPenaltyHistory || [];
+    if (data.role === 'admin') {
+      const norms = data.normHistory || [];
+      html += '<h2>Norms: Last Two Periods</h2>';
+      if (!norms.length) {
+        html += '<div class="note">No completed target-based norm events found.</div>';
+      } else {
+        html += '<div class="table-wrap"><table><thead><tr><th>Period</th><th>Event</th><th>Date</th><th>Achieved</th><th>Target</th><th>Progress</th><th>Status</th></tr></thead><tbody>'
+          + norms.map(norm => {
+            const color = norm.completed ? 'positive' : (Number(norm.percent) >= 70 ? '' : 'negative');
+            const status = norm.completed ? 'Completed' : 'Not completed';
+            const category = norm.category ? ' (' + escapeHtml(norm.category) + ')' : '';
+            return '<tr><td>' + escapeHtml(norm.periodName || '-') + '</td><td>' + escapeHtml(norm.eventName || '-') + category + '</td><td>' + escapeHtml(norm.startDate || '-') + ' to ' + escapeHtml(norm.endDate || '-') + '</td><td>' + formatInt(norm.achieved) + '</td><td>' + formatInt(norm.target) + '</td><td class="' + color + '">' + formatInt(norm.percent) + '%</td><td class="' + color + '">' + status + '</td></tr>';
+          }).join('')
+          + '</tbody></table></div>';
+      }
+    }
+    html += '<h2>Point Penalties</h2>';
+    if (pointPenaltyHistory.length > 0) {
+      html += '<div class="table-wrap"><table><thead><tr><th>Event</th><th>Event Date</th><th>Penalty Points</th><th>Status</th></tr></thead><tbody>'
+        + pointPenaltyHistory.map(penalty => '<tr><td>' + escapeHtml(penalty.eventName || '-') + '</td><td>' + escapeHtml(formatDateOnly(penalty.startDate)) + ' to ' + escapeHtml(formatDateOnly(penalty.endDate)) + '</td><td class="negative">+' + formatInt(penalty.penaltyPoints) + '</td><td>' + escapeHtml(penalty.penaltyStatus || 'Auto') + '</td></tr>').join('')
+        + '</tbody></table></div>';
+    } else {
+      html += '<div class="note">No extra chest points are owed.</div>';
+    }
+
+    const categories = (data.chestBreakdown && data.chestBreakdown.categories) || [];
+    html += '<h2>Points by Chest Category</h2>';
+    if (!categories.length) {
+      html += '<div class="note">No chests recorded for this period yet.</div>';
+    } else {
+      html += '<div class="table-wrap"><table><thead><tr><th>Category</th><th>Chests</th><th>Points</th><th>Share</th></tr></thead><tbody>';
+      const totalPoints = Math.max(1, Number(data.chestBreakdown.totalPoints) || 0);
+      categories.forEach(category => {
+        const points = Number(category.points) || 0;
+        const share = Math.round((points / totalPoints) * 100);
+        html += '<tr><td>' + escapeHtml(category.type) + '</td><td>' + formatInt(category.chests) + '</td><td><strong>' + formatInt(points) + '</strong></td><td>' + share + '%</td></tr>';
+        (category.splits || []).forEach(split => {
+          html += '<tr><td style="padding-left:24px;color:var(--text-muted);">' + escapeHtml(split.label) + '</td><td>' + formatInt(split.chests) + '</td><td>' + formatInt(split.points) + '</td><td></td></tr>';
+        });
+      });
+      html += '</tbody></table></div>';
+    }
+
+    const transactions = data.transactions || [];
+    const penaltyTransactions = transactions.filter(tx => String(tx.transactionType || '').toLowerCase() === 'penalty');
+    if (penaltyTransactions.length > 0) {
+      html += '<h2>Silver Penalties Due</h2><div class="table-wrap"><table><thead><tr><th>Penalty</th><th>Due Date</th><th>Status</th></tr></thead><tbody>'
+        + penaltyTransactions.map(tx => {
+          const dueDate = tx.dueDate || getPenaltyDueDate(tx.timestamp);
+          const overdue = dueDate && dueDate < new Date().toISOString().substring(0, 10);
+          return '<tr><td>' + formatNumber(tx.balance) + '</td><td>' + escapeHtml(formatDateOnly(dueDate)) + '</td><td class="' + (overdue ? 'negative' : 'positive') + '">' + (overdue ? 'Overdue' : 'Due') + '</td></tr>';
+        }).join('')
+        + '</tbody></table></div>';
+    }
+    html += '<h2>Recent Bank Activity</h2>';
+    if (!transactions.length) {
+      html += '<div class="note">No bank transactions recorded yet.</div>';
+    } else {
+      html += '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Balance Impact</th><th>From / To</th><th>Reference</th><th>Remarks</th></tr></thead><tbody>'
+        + transactions.map(tx => {
+          const type = String(tx.transactionType || '').toLowerCase();
+          const isDebit = type === 'withdrawal' || type === 'penalty';
+          const impact = tx.balanceImpact == null ? tx.balance : tx.balanceImpact;
+          const sourceLabel = tx.counterparty ? ((tx.direction === 'received' ? 'From: ' : 'To: ') + tx.counterparty) : '-';
+          const impactClass = Number(impact) < 0 ? 'negative' : 'positive';
+          return '<tr><td>' + escapeHtml(formatTimestamp(tx.timestamp)) + '</td><td class="' + (type === 'transfer' ? 'positive' : (isDebit ? 'negative' : 'positive')) + '">' + escapeHtml(type || '-') + '</td><td>' + formatNumber(tx.amount) + '</td><td class="' + impactClass + '">' + (Number(impact) > 0 ? '+' : '') + formatNumber(impact) + '</td><td>' + escapeHtml(sourceLabel) + '</td><td>' + escapeHtml(tx.reference || '-') + '</td><td>' + escapeHtml(tx.remarks || '-') + '</td></tr>';
+        }).join('')
+        + '</tbody></table></div>';
+    }
+
+    document.getElementById('profileContent').innerHTML = html;
+  }
+
+  // ─── Profile score (the same score officers see on the Profiling page) ───
+  /** A banner per temporary exemption from the norms (current or upcoming), in the style of the standing banner. */
+  function exemptionsHtml(list) {
+    return (list || []).map(function(x) {
+      const period = x.startDate && x.endDate ? 'From ' + x.startDate + ' until ' + x.endDate
+        : x.endDate ? 'Until ' + x.endDate : 'From ' + x.startDate + ' until further notice';
+      const title = x.current ? 'Temporarily exempt from the norms' : 'Upcoming exemption from the norms';
+      return '<div style="display:flex;gap:12px;align-items:center;margin:8px 0 14px;padding:12px 14px;border-radius:10px;background:rgba(17,144,238,0.18);border:1px solid #d3dbb2;color:#81beee;">'
+        + '<span style="font-size:28px;line-height:1;">🛡️</span><div><div style="font-weight:700;">' + title + '</div>'
+        + '<div style="font-size:0.85em;opacity:0.85;">' + escapeHtml(period) + '. Event norms and chest targets you miss in this period don\'t count against you; what you do achieve still counts.</div></div></div>';
+    }).join('');
+  }
+
+  /** A banner when the member is among the clan's 5 best (profile score) or 5 worst (missed norms) performers. */
+  function standingHtml(st) {
+    if (!st || !(st.top5 || st.worst5)) return '';
+    if (st.top5) {
+      return '<div style="display:flex;gap:12px;align-items:center;margin:8px 0 14px;padding:12px 14px;border-radius:10px;background:rgba(255,205,0,0.18);border:1px solid #e6c35c;color:#ffdb70;">'
+        + '<span style="font-size:28px;line-height:1;">🏆</span><div><div style="font-weight:700;">Top 5 performer</div>'
+        + '<div style="font-size:0.85em;opacity:0.85;">You are #' + st.rank + ' of ' + st.of + ' in the clan on profile score. Keep it up!</div></div></div>';
+    }
+    const m = st.missed || {};
+    const parts = [];
+    if (m.norms) parts.push(m.norms + ' event norm' + (m.norms > 1 ? 's' : ''));
+    if (m.chests) parts.push(m.chests + ' chest target' + (m.chests > 1 ? 's' : ''));
+    return '<div style="display:flex;gap:12px;align-items:center;margin:8px 0 14px;padding:12px 14px;border-radius:10px;background:rgba(233,44,22,0.18);border:1px solid #d3dbb2;color:#eb8f84;">'
+      + '<span style="font-size:28px;line-height:1;">⚠️</span><div><div style="font-weight:700;">Among the 5 weakest performers</div>'
+      + '<div style="font-size:0.85em;opacity:0.85;">You are one of the 5 members with the most missed norms in the last 2 months'
+      + (parts.length ? ' (' + parts.join(' and ') + ' missed)' : '') + '. Try to reach your event norms and chest target this period.</div></div></div>';
+  }
+
+  function profileScoreHtml(p) {
+    if (!p) return '';
+    var h = '<h2>🏅 Your Profile Score</h2>';
+    if (p.exempt || p.overallScore == null) {
+      return h + '<p class="note">You are on the exempt list right now, so you are not ranked.</p>';
+    }
+    var s = p.overallScore;
+    var col = s >= 90 ? '#8bc34a' : s >= 75 ? '#4caf50' : s >= 60 ? '#42a5f5' : s >= 40 ? '#ff9800' : s >= 20 ? '#ff5722' : '#ef5350';
+    h += '<div class="cards">'
+      + card('Score', '<span style="color:' + col + '">' + s + '</span> / 100', escapeHtml(p.rating || ''))
+      + (p.rank ? card('Rank', '#' + p.rank + ' of ' + p.of, 'in the clan') : p.newMember ? card('Rank', '🆕 New', 'ranked after 7 days in the clan') : p.notRanked ? card('Rank', '—', 'nothing to score yet') : '')
+      + '</div>';
+    var parts = p.parts || [], b = p.breakdown || {};
+    h += '<div style="margin:8px 0 4px 0;">';
+    parts.forEach(function(part) {
+      var m = b[part.key] || {};
+      var sc = m.score;
+      var c = part.kind === 'warnings' ? (sc != null && sc < 100 ? '#ef5350' : '#4caf50') : part.color;
+      h += '<div style="display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px;">'
+        + '<span style="flex:0 0 190px;">' + escapeHtml(part.label) + ' (' + part.weight + '%)</span>'
+        + '<span style="flex:1;height:10px;background:rgba(128,128,128,0.25);border-radius:5px;overflow:hidden;">'
+        + '<span style="display:block;height:100%;width:' + (sc != null ? sc : 0) + '%;background:' + c + ';"></span></span>'
+        + '<span style="flex:0 0 36px;text-align:right;font-weight:600;">' + (sc != null ? sc : '—') + '</span></div>';
+    });
+    h += '</div>';
+    // What each part is based on
+    var rows = parts.map(function(part) {
+      var m = b[part.key];
+      if (!m) return '';
+      var detail;
+      if (part.kind === 'target') detail = m.total ? m.met + ' of ' + m.total + ' period targets met' : 'No finished periods yet (left out)';
+      else if (part.kind === 'consistency') detail = m.checkedPeriods ? 'Chest points in ' + m.activePeriods + ' of the last ' + m.checkedPeriods + ' periods' : 'No finished periods yet (left out)';
+      else if (part.kind === 'warnings') detail = m.count === 0 ? 'No warnings' : m.count + ' warning' + (m.count > 1 ? 's' : '') + ' (−25% each)';
+      else {
+        detail = m.counted ? m.counted + ' event' + (m.counted > 1 ? 's' : '') + ' in the last 60 days' : 'No events in the last 60 days (left out)';
+        (m.events || []).forEach(function(ev) {
+          var line = ev.kind === 'target'
+            ? (ev.achieved >= ev.target ? '🎯 ' : ev.achieved > 0 ? '⚠️ ' : '❌ ') + escapeHtml(ev.name) + ' — ' + Number(ev.achieved).toLocaleString() + ' of ' + Number(ev.target).toLocaleString() + (ev.chest ? ' chests' : ' pts') + ' target → ' + ev.score + '%'
+            : ev.kind === 'ranking'
+            ? (ev.points > 0 ? '🏅 ' : '❌ ') + escapeHtml(ev.name) + ' — ' + (ev.points > 0 ? '#' + ev.rank + ' of ' + ev.of + ', ' + Number(ev.points).toLocaleString() + ' pts' : 'no points') + ' → ' + ev.score + '%'
+            : (ev.status === 'Yes' ? '✅ ' : ev.status === 'Partial' ? '⚠️ ' : '❌ ') + escapeHtml(ev.name) + ' — ' + (ev.status === 'Yes' ? 'took part' : ev.status === 'Partial' ? 'partly' : 'did not take part') + ' → ' + ev.score + '%';
+          detail += '<div style="font-size:12px;opacity:0.8;padding-top:2px;">' + line + '</div>';
+        });
+      }
+      return '<tr><td>' + escapeHtml(part.label) + '</td><td>' + (m.score != null ? m.score : '—') + '</td><td>' + part.weight + '%</td><td>' + detail + '</td></tr>';
+    }).join('');
+    h += '<details style="margin:8px 0 4px 0;"><summary style="cursor:pointer;font-weight:600;">How your score is calculated</summary>'
+      + '<p class="note" style="margin:8px 0;">Calculated live from your chest points against your targets, the events of the last 60 days '
+      + '(an event with a target for your troop level counts 100% when you reach it; otherwise points events by your place in the clan’s points), how consistently you collect chests, and warnings. '
+      + 'A part with nothing to score yet is left out and the others count for more.</p>'
+      + '<div class="table-wrap"><table><thead><tr><th>Part</th><th>Score</th><th>Weight</th><th>Based on</th></tr></thead><tbody>' + rows + '</tbody></table></div></details>';
+    return h;
+  }
+
+  function card(label, value, sub) {
+    return '<div class="card"><div class="label">' + label + '</div><div class="value">' + value + '</div>' + (sub ? '<div class="sub">' + escapeHtml(sub) + '</div>' : '') + '</div>';
+  }
+  function getPenaltyDueDate(timestamp) {
+    const dueDate = new Date(timestamp || Date.now());
+    if (isNaN(dueDate.getTime())) return '';
+    dueDate.setUTCDate(dueDate.getUTCDate() + 14);
+    return dueDate.toISOString().substring(0, 10);
+  }
+  function formatDateOnly(value) {
+    if (!value) return '-';
+    const parsed = new Date(value + 'T00:00:00Z');
+    return isNaN(parsed.getTime()) ? String(value) : parsed.toISOString().substring(0, 10);
+  }
+  function formatNumber(value) { return Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function formatInt(value) { return Number(value || 0).toLocaleString(); }
+  function formatTimestamp(value) {
+    if (!value) return '-';
+    const parsed = new Date(value);
+    if (isNaN(parsed.getTime())) return String(value);
+    return parsed.toISOString().replace('T', ' ').substring(0, 16) + ' UTC';
+  }
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str == null ? '' : str;
+    return div.innerHTML;
+  }
+  function escapeAttr(str) { return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function showToast(message, type) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = 'toast ' + (type || '');
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 3000);
+  }
+</script>
+</body>
+</html>

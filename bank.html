@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>cCc Legends SK7 - Bank</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <script src="perf-debug.js"></script>
+  <script src="config.js"></script>
+  <script src="site-config.js"></script>
+  <script src="portal-shim.js"></script>
+  <script src="portal-auth.js"></script>
+  <script src="help-content.js"></script>
+  <script src="help.js"></script>
+  <style>
+    :root {
+      --primary: #386641;
+      --primary-soft: #bc4749;
+      --primary-hover: #2c5234;
+      --accent: #6a994e;
+      --accent-light: #e3eacd;
+      --accent-deep: #4b7a32;
+      --bg-card: rgba(251, 246, 233, 0.94);
+      --bg-card-soft: #efe6cb;
+      --bg-page: #f2e8cf;
+      --bg-page-alt: #e4ecc8;
+      --text: #22382a;
+      --text-muted: #5b684f;
+      --success: #4b7a32;
+      --danger: #a8383a;
+      --debt: #ef5350;
+      --border: #b5c48e;
+      --gold: #386641;
+      --gold-deep: #6a994e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, var(--bg-page-alt) 0%, var(--bg-page) 55%, #f1d8cc 100%);
+      color: var(--text); min-height: 100vh;
+      background-attachment: fixed; padding: 60px 8px 80px 8px;
+    }
+    .tab-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      display: flex; justify-content: center; gap: 0;
+      background: rgba(44, 82, 52, 0.96); border-bottom: 2px solid var(--gold-deep);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08); padding: 0;
+    }
+    .tab-nav a {
+      color: var(--text-muted); text-decoration: none;
+      padding: 12px 18px; font-size: 0.95em; font-weight: 500;
+      border-bottom: 3px solid transparent; transition: all 0.2s;
+    }
+    .tab-nav a:hover { color: var(--primary-soft); }
+    .tab-nav a.active { color: var(--gold); border-bottom-color: var(--gold); }
+    .nav-icon { width: 18px; height: 18px; vertical-align: middle; margin-right: 4px; }
+    .login-bar {
+      position: fixed; top: 0; right: 8px; z-index: 1001;
+      display: flex; align-items: center; gap: 8px; padding: 8px;
+    }
+    .login-bar .user-email { font-size: 0.8em; color: var(--primary-soft); }
+    .login-bar button {
+      background: var(--primary); color: #ffffff; border: none; border-radius: 6px;
+      padding: 6px 14px; cursor: pointer; font-weight: 600; font-size: 0.85em;
+    }
+    .login-bar button:hover { background: var(--primary-hover); }
+    .login-bar .logout-btn { background: var(--accent-light); color: var(--accent-deep); }
+    .nav-links { display: flex; }
+    .hamburger {
+      display: none; background: none; border: none; cursor: pointer; padding: 8px;
+      flex-direction: column; gap: 4px;
+    }
+    .hamburger span { display: block; width: 22px; height: 2px; background: var(--primary); border-radius: 2px; }
+    .container {
+      max-width: 1200px; margin: 0 auto; background: var(--bg-card);
+      border-radius: 16px; box-shadow: 0 12px 30px rgba(56, 102, 65,0.12);
+      padding: 24px 16px; border: 1px solid rgba(106, 153, 78,0.45);
+    }
+    h1 { color: var(--gold); text-align: center; margin-bottom: 4px; font-size: 1.8em; }
+    h2 { color: var(--primary-soft); font-size: 1.05em; margin-bottom: 10px; }
+    .site-logo { width: 64px; height: 64px; display: block; margin: 0 auto 8px auto; }
+    .subtitle { text-align: center; color: var(--text-muted); margin-bottom: 16px; font-size: 0.9em; }
+    .grid { display: grid; grid-template-columns: minmax(280px, 0.9fr) minmax(320px, 1.1fr); gap: 14px; align-items: start; }
+    .panel {
+      background: linear-gradient(180deg, #fffcf3 0%, var(--bg-card-soft) 100%);
+      border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .form-row { margin-bottom: 12px; }
+    label { display: block; font-size: 0.75em; font-weight: 700; color: var(--primary-soft); margin-bottom: 4px; text-transform: uppercase; }
+    input, select {
+      width: 100%; padding: 9px 11px; background: #fffcf3; border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); font-size: 0.9em;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(106, 153, 78,0.18); }
+    small { display: block; color: var(--text-muted); font-size: 0.72em; margin-top: 3px; }
+    .btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 8px;
+      padding: 9px 16px; cursor: pointer; font-weight: 700; font-size: 0.9em;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn.secondary { background: var(--accent-light); color: var(--accent-deep); }
+    .overview-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .metric {
+      flex: 1; min-width: 170px; background: #fffcf3; border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; text-align: center;
+    }
+    .metric .label { color: var(--text-muted); font-size: 0.78em; margin-bottom: 4px; }
+    .metric .value { color: var(--primary-soft); font-size: 1.35em; font-weight: 800; }
+    .metric .value.debt { color: var(--debt); }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .subtab-btn {
+      padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px;
+      background: #fffcf3; color: var(--text-muted); cursor: pointer; font-weight: 700;
+    }
+    .subtab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .subtab-panel { display: none; }
+    .subtab-panel.active { display: block; }
+    .filters { display: grid; grid-template-columns: repeat(2, minmax(120px, 1fr)); gap: 8px; margin-bottom: 8px; }
+    .table-wrap { overflow: auto; max-height: 58vh; border: 1px solid var(--border); border-radius: 8px; background: #fffcf3; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; font-size: 0.86em; }
+    th { position: sticky; top: 0; background: var(--bg-card-soft); color: var(--primary-soft); padding: 9px 8px; text-align: left; border-bottom: 2px solid var(--gold-deep); z-index: 1; }
+    .sort-header { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; text-align: left; }
+    .sort-header:hover { color: var(--primary-soft); }
+    td { padding: 8px; border-bottom: 1px solid #d3dbb2; }
+    tr:hover { background: rgba(106, 153, 78,0.14); }
+    .status-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.75em; font-weight: 800; }
+    .status-active { background: rgba(55,11,244,0.18); color: #70edff; }
+    .status-former { background: rgba(255,200,0,0.18); color: #e6c35c; }
+    .status-external { background: #efe6cb; color: #abbcc5; }
+    .positive { color: var(--success); font-weight: 700; }
+    .negative { color: var(--debt); font-weight: 700; }
+    .empty { color: var(--text-muted); font-size: 0.85em; padding: 12px 4px; }
+    .status { margin-top: 8px; padding: 8px 12px; border-radius: 6px; font-size: 0.85em; min-height: 1.5em; }
+    .status.ok { background: rgba(51,204,63,0.18); color: #81c784; }
+    .status.err { background: rgba(255,0,38,0.18); color: #ef5350; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 3000;
+      background: #fffcf3; color: var(--text); padding: 12px 20px;
+      border-radius: 8px; font-size: 0.9em; display: none;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+    }
+    .toast.success { border-left: 4px solid var(--success); }
+    .toast.error { border-left: 4px solid var(--danger); }
+    @media (max-width: 850px) {
+      .grid { grid-template-columns: 1fr; }
+      table { min-width: 620px; }
+    }
+    @media (max-width: 600px) {
+      body { padding: 50px 4px 70px 4px; }
+      .tab-nav { flex-wrap: wrap; padding: 0 8px; align-items: center; }
+      .hamburger { display: flex; }
+      .login-bar { position: static; flex: 1; justify-content: flex-end; padding: 4px 0; gap: 6px; }
+      .nav-links { display: none; width: 100%; flex-direction: column; order: 10; }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 10px 12px; font-size: 0.9em; border-bottom: 1px solid var(--border); }
+      .filters { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="tab-nav">
+  <button class="hamburger" id="hamburgerBtn" onclick="document.getElementById('navLinks').classList.toggle('open')"><span></span><span></span><span></span></button>
+  <div class="login-bar" id="loginBar">
+    <span class="user-email" id="userEmail" style="display:none"></span>
+    <button id="loginBtn" onclick="handleLogin()">🔑 Login</button>
+    <button id="logoutBtn" class="logout-btn" style="display:none" onclick="handleLogout()">Logout</button>
+  </div>
+  <div class="nav-links" id="navLinks">
+    <a href="dashboard.html"><img src="chest.png" class="nav-icon" alt=""> Dashboard</a>
+    <a href="events.html"><img src="events.png" class="nav-icon" alt=""> Events</a>
+    <a href="members.html"><img src="members.png" class="nav-icon" alt=""> Members</a>
+    <a href="profiling.html"><img src="profiling.png" class="nav-icon" alt=""> Profiling</a>
+    <a href="warnings.html"><img src="warning.png" class="nav-icon" alt=""> Warnings</a>
+    <a href="resources.html"><img src="resources.png" class="nav-icon" alt=""> Resources</a>
+    <a href="calendar.html"><img src="calendar.png" class="nav-icon" alt=""> Calendar</a>
+    <a href="bank.html" class="active"><img src="bank.png" class="nav-icon" alt=""> Bank</a>
+    <a href="admin.html"><img src="admin.png" class="nav-icon" alt=""> Admin</a>
+  </div>
+</nav>
+
+<div class="login-gate" id="loginGate" style="max-width:500px;margin:80px auto;text-align:center;background:var(--bg-card);border-radius:16px;padding:40px 24px;box-shadow:0 2px 12px rgba(0,0,0,0.08);">
+  <h2 style="color:var(--primary-soft);margin-bottom:12px;">🔒 Login Required</h2>
+  <p style="color:var(--text-muted);margin-bottom:20px;">You need to be logged in to view the Bank page.</p>
+  <button class="btn" onclick="handleLogin()" style="padding:12px 32px;font-size:1em;">🔑 Login</button>
+</div>
+
+<div class="container" id="mainContent">
+  <img src="bank.png" alt="cCc Legends SK7" class="site-logo">
+  <h1>Bank</h1>
+  <p class="subtitle">Member balances and transaction ledger</p>
+
+  <div class="overview-row">
+    <div class="metric"><div class="label">Total Bank Balance</div><div id="totalBalance" class="value">-</div></div>
+    <div class="metric"><div class="label">Outstanding Debts</div><div id="totalOwed" class="value debt">-</div></div>
+    <button type="button" id="exportNegativeBalancesBtn" class="btn secondary">Export Members Owing Silver (CSV)</button>
+  </div>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Transaction Entry</h2>
+      <form id="bankForm">
+        <div class="form-row">
+          <label for="memberName">Member Name</label>
+          <select id="memberName" required><option value="">Loading members...</option></select>
+        </div>
+        <div class="form-row" id="customMemberRow" style="display:none">
+          <label for="customMemberName">Other Name</label>
+          <input type="text" id="customMemberName" placeholder="Former member or someone from another clan">
+          <small>Used as-is; keep spelling consistent so the balance stays on one row.</small>
+        </div>
+        <div class="form-row">
+          <label for="transactionType">Transaction Type</label>
+          <select id="transactionType" required>
+            <option value="deposit">Deposit</option>
+            <option value="withdrawal">Withdrawal</option>
+            <option value="transfer">Transfer to member</option>
+            <option value="penalty">Penalty</option>
+          </select>
+        </div>
+        <div class="form-row" id="depositedByRow">
+          <label for="depositedBy">Deposited By</label>
+          <input type="text" id="depositedBy" placeholder="Who actually deposited, if different">
+        </div>
+        <div class="form-row" id="recipientRow" style="display:none">
+          <label for="recipient" id="recipientLabel">Recipient</label>
+          <select id="recipient"><option value="">Loading members...</option></select>
+        </div>
+        <div class="form-row" id="customRecipientRow" style="display:none">
+          <label for="customRecipientName">Other Recipient</label>
+          <input type="text" id="customRecipientName" placeholder="Former member or someone from another clan">
+          <small>Used as-is; keep spelling consistent so the balance stays on one row.</small>
+        </div>
+        <div class="form-row" id="feeRow">
+          <label for="fee">Percentage Fee (%)</label>
+          <input type="number" id="fee" min="0" max="100" step="0.01" value="0" required>
+        </div>
+        <div class="form-row">
+          <label for="amount">Amount</label>
+          <input type="text" id="amount" inputmode="decimal" autocomplete="off" placeholder="1,000,000,000" required>
+        </div>
+        <div class="form-row">
+          <label for="transactionDate">Transaction Date</label>
+          <input type="date" id="transactionDate">
+          <small>Leave empty to use today's date.</small>
+        </div>
+        <div class="form-row">
+          <label for="remarks">Remarks</label>
+          <input type="text" id="remarks" placeholder="e.g. loan, repayment, event transfer">
+        </div>
+        <button type="submit" class="btn">Submit Transaction</button>
+      </form>
+      <div id="formStatus" class="status"></div>
+    </section>
+
+    <section class="panel">
+      <div class="tabs">
+        <button type="button" id="balancesTabBtn" class="subtab-btn active" onclick="switchBankSubtab('balances')">Members' Balances</button>
+        <button type="button" id="transactionsTabBtn" class="subtab-btn" onclick="switchBankSubtab('transactions')">Transaction History</button>
+        <button type="button" class="subtab-btn" onclick="refreshBankData(true)">Refresh</button>
+      </div>
+
+      <div id="balancesPanel" class="subtab-panel active">
+        <div class="filters">
+          <input type="text" id="balancesFilterMember" placeholder="Filter members...">
+          <select id="balancesFilterStatus">
+            <option value="">All statuses</option>
+            <option value="active">Active</option>
+            <option value="former">Former</option>
+            <option value="external">External</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th><button type="button" class="sort-header" data-balance-sort="memberName">Member</button></th>
+              <th><button type="button" class="sort-header" data-balance-sort="status">Status</button></th>
+              <th><button type="button" class="sort-header" data-balance-sort="totalBalance">Balance</button></th>
+              <th><button type="button" class="sort-header" data-balance-sort="penaltiesTotal">Penalties</button></th>
+              <th><button type="button" class="sort-header" data-balance-sort="transactionCount">Rows</button></th>
+              <th><button type="button" class="sort-header" data-balance-sort="lastTimestamp">Last Transaction</button></th>
+            </tr></thead>
+            <tbody id="balancesBody"></tbody>
+          </table>
+        </div>
+        <div id="balancesEmpty" class="empty">Loading member balances...</div>
+      </div>
+
+      <div id="transactionsPanel" class="subtab-panel">
+        <div class="filters">
+          <input type="text" id="transactionsFilterMember" placeholder="Filter names...">
+          <select id="transactionsFilterType">
+            <option value="">All transaction types</option>
+            <option value="deposit">Deposit</option>
+            <option value="withdrawal">Withdrawal</option>
+            <option value="transfer">Transfer</option>
+            <option value="penalty">Penalty</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Member</th><th>Timestamp</th><th>Type</th><th>Amount</th><th>Fee</th><th>Balance</th><th>Deposited By</th><th>Recipient</th><th>Reference</th><th>Remarks</th><th>Actions</th></tr></thead>
+            <tbody id="transactionsBody"></tbody>
+          </table>
+        </div>
+        <div id="transactionsEmpty" class="empty">Loading transactions...</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let isLoggedIn = false;
+  let currentUser = null;
+  let allTransactionsData = [];
+  let allBalancesData = [];
+  let editingSheetRow = null;
+  let balanceSort = { key: 'totalBalance', direction: 'desc' };
+  const OTHER_MEMBER_VALUE = '__other__';
+
+  document.addEventListener('DOMContentLoaded', () => {
+    checkLoginState();
+    bindBankUi();
+    updateTransactionFields();
+    if (isLoggedIn) refreshBankData();
+  });
+
+  function checkLoginState() {
+    const stored = localStorage.getItem('sk7l_auth');
+    if (stored) {
+      try {
+        currentUser = JSON.parse(stored);
+        isLoggedIn = !!(currentUser && currentUser.email);
+      } catch (e) {}
+    }
+    updateLoginUI();
+  }
+
+  function handleLogin() {
+    if (!document.getElementById('gsi-script')) {
+      const script = document.createElement('script');
+      script.id = 'gsi-script';
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.onload = () => initGoogleLogin();
+      document.head.appendChild(script);
+    } else { initGoogleLogin(); }
+  }
+
+  function initGoogleLogin() {
+    google.accounts.id.initialize({ client_id: SITE_CONFIG.googleClientId, callback: handleGoogleCallback });
+    google.accounts.id.prompt();
+  }
+
+  async function handleGoogleCallback(response) {
+    try {
+      const res = await fetch(window.GAS_WEB_APP_URL, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken: response.credential })
+      });
+      const data = await res.json();
+      if (data.success && data.email) {
+        const verifyRes = await fetch(window.GAS_WEB_APP_URL, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'api', fn: 'verifyGoogleLogin', args: [{ email: data.email }] })
+        });
+        const verify = await verifyRes.json();
+        const allowed = verify && verify.ok && verify.data && verify.data.success;
+        if (allowed) {
+          currentUser = { email: data.email };
+          isLoggedIn = true;
+          localStorage.setItem('sk7l_auth', JSON.stringify(currentUser));
+          updateLoginUI();
+          refreshBankData(true);
+          showToast('Logged in as ' + data.email, 'success');
+        } else { showToast('Access denied', 'error'); }
+      }
+    } catch (err) { showToast('Login error: ' + err.message, 'error'); }
+  }
+
+  function handleLogout() {
+    isLoggedIn = false; currentUser = null;
+    localStorage.removeItem('sk7l_auth');
+    updateLoginUI();
+  }
+
+  function updateLoginUI() {
+    document.getElementById('userEmail').textContent = isLoggedIn && currentUser ? currentUser.email : '';
+    document.getElementById('userEmail').style.display = isLoggedIn ? 'inline' : 'none';
+    document.getElementById('loginBtn').style.display = isLoggedIn ? 'none' : 'inline';
+    document.getElementById('logoutBtn').style.display = isLoggedIn ? 'inline' : 'none';
+    document.getElementById('loginGate').style.display = isLoggedIn ? 'none' : 'block';
+    document.getElementById('mainContent').style.display = isLoggedIn ? 'block' : 'none';
+  }
+
+  function bindBankUi() {
+    document.getElementById('transactionType').addEventListener('change', updateTransactionFields);
+    document.getElementById('memberName').addEventListener('change', toggleCustomMemberRow);
+    document.getElementById('recipient').addEventListener('change', toggleCustomRecipientRow);
+    document.getElementById('amount').addEventListener('blur', formatAmountInput);
+    document.getElementById('balancesFilterMember').addEventListener('input', filterBalances);
+    document.getElementById('balancesFilterStatus').addEventListener('change', filterBalances);
+    document.getElementById('transactionsFilterMember').addEventListener('input', filterTransactions);
+    document.getElementById('transactionsFilterType').addEventListener('change', filterTransactions);
+    document.getElementById('bankForm').addEventListener('submit', submitTransaction);
+    document.getElementById('exportNegativeBalancesBtn').addEventListener('click', exportNegativeBalancesCsv);
+    document.querySelectorAll('[data-balance-sort]').forEach(button => {
+      button.addEventListener('click', () => sortBalances(button.dataset.balanceSort));
+    });
+  }
+
+  function updateTransactionFields() {
+    const type = document.getElementById('transactionType').value;
+    const recipientRow = document.getElementById('recipientRow');
+    const customRecipientRow = document.getElementById('customRecipientRow');
+    const feeRow = document.getElementById('feeRow');
+    const fee = document.getElementById('fee');
+    document.getElementById('depositedByRow').style.display = type === 'deposit' ? 'block' : 'none';
+    recipientRow.style.display = (type === 'withdrawal' || type === 'transfer') ? 'block' : 'none';
+    if (customRecipientRow && type !== 'withdrawal' && type !== 'transfer') customRecipientRow.style.display = 'none';
+    if (feeRow) feeRow.style.display = type === 'penalty' ? 'none' : 'block';
+    if (type === 'penalty' && fee) fee.value = '0';
+    if (type === 'deposit' || type === 'penalty') document.getElementById('recipient').value = '';
+    if (type !== 'deposit') document.getElementById('depositedBy').value = '';
+    const label = document.getElementById('recipientLabel');
+    if (label) label.textContent = type === 'transfer' ? 'Recipient (required)' : 'Recipient (optional)';
+    toggleCustomRecipientRow();
+  }
+
+  function toggleCustomMemberRow() {
+    const isOther = document.getElementById('memberName').value === OTHER_MEMBER_VALUE;
+    document.getElementById('customMemberRow').style.display = isOther ? 'block' : 'none';
+    if (isOther) document.getElementById('customMemberName').focus();
+    else document.getElementById('customMemberName').value = '';
+  }
+
+  function resolveMemberName() {
+    const selected = document.getElementById('memberName').value;
+    return selected === OTHER_MEMBER_VALUE ? document.getElementById('customMemberName').value.trim() : selected;
+  }
+
+  function toggleCustomRecipientRow() {
+    const select = document.getElementById('recipient');
+    const row = document.getElementById('customRecipientRow');
+    if (!select || !row) return;
+    const isOther = select.value === OTHER_MEMBER_VALUE;
+    row.style.display = isOther ? 'block' : 'none';
+    if (isOther) document.getElementById('customRecipientName').focus();
+    else document.getElementById('customRecipientName').value = '';
+  }
+
+  function resolveRecipientName() {
+    const selected = document.getElementById('recipient').value;
+    return selected === OTHER_MEMBER_VALUE ? document.getElementById('customRecipientName').value.trim() : selected;
+  }
+
+  function parseFormattedNumber(value) {
+    const raw = String(value || '').trim();
+    const hasComma = raw.includes(',');
+    const hasPeriod = raw.includes('.');
+    const decimalIndex = hasComma && hasPeriod ? Math.max(raw.lastIndexOf(','), raw.lastIndexOf('.')) : -1;
+    const whole = decimalIndex === -1 ? raw : raw.substring(0, decimalIndex);
+    const decimal = decimalIndex === -1 ? '' : raw.substring(decimalIndex + 1);
+    return parseFloat(whole.replace(/[\s,.]/g, '') + (decimalIndex === -1 ? '' : '.' + decimal.replace(/[\s,.]/g, '')));
+  }
+
+  function formatAmountInput() {
+    const input = document.getElementById('amount');
+    const amount = parseFormattedNumber(input.value);
+    if (!isNaN(amount)) input.value = amount.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  }
+
+  async function refreshBankData(showNotice) {
+    if (!isLoggedIn) return;
+    await Promise.all([loadMemberOptions(), loadTransactions(), loadMemberBalances()]);
+    if (showNotice) showToast('Bank data refreshed', 'success');
+  }
+
+  async function exportNegativeBalancesCsv() {
+    const button = document.getElementById('exportNegativeBalancesBtn');
+    button.disabled = true;
+    try {
+      const csv = await callFunction('exportBankNegativeBalancesCsv');
+      if (!csv || csv.split('\n').length <= 1) {
+        showToast('No members currently owe the bank.', '');
+        return;
+      }
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'members-owing-bank.csv';
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      showToast('Could not export bank debts: ' + error.message, 'error');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function loadMemberOptions() {
+    const select = document.getElementById('memberName');
+    const recipient = document.getElementById('recipient');
+    select.innerHTML = '<option value="">Loading members...</option>';
+    select.disabled = true;
+    recipient.innerHTML = '<option value="">Loading members...</option>';
+    recipient.disabled = true;
+    try {
+      const result = await callFunction('getBankMemberOptions');
+      const active = Array.isArray(result?.active) ? result.active : [];
+      const former = Array.isArray(result?.former) ? result.former : [];
+      const external = Array.isArray(result?.external) ? result.external : [];
+      let html = '<option value="">Select member...</option>';
+      if (active.length) html += '<optgroup label="Clan members">' + active.map(optionHtml).join('') + '</optgroup>';
+      if (former.length) html += '<optgroup label="Former members">' + former.map(optionHtml).join('') + '</optgroup>';
+      if (external.length) html += '<optgroup label="External / other clans">' + external.map(optionHtml).join('') + '</optgroup>';
+      html += `<option value="${OTHER_MEMBER_VALUE}">➕ Other name (type it in)...</option>`;
+      select.innerHTML = html;
+      recipient.innerHTML = html;
+    } catch (err) {
+      select.innerHTML = `<option value="${OTHER_MEMBER_VALUE}">➕ Other name (type it in)...</option>`;
+      recipient.innerHTML = `<option value="${OTHER_MEMBER_VALUE}">➕ Other name (type it in)...</option>`;
+      console.error(err);
+    }
+    select.disabled = false;
+    recipient.disabled = false;
+    toggleCustomMemberRow();
+    toggleCustomRecipientRow();
+  }
+
+  async function loadTransactions() {
+    document.getElementById('transactionsEmpty').textContent = 'Loading transactions...';
+    try {
+      const result = await callFunction('getBankTransactions', [500]);
+      allTransactionsData = Array.isArray(result) ? result : [];
+      renderTransactions(allTransactionsData);
+    } catch (err) {
+      allTransactionsData = [];
+      document.getElementById('transactionsEmpty').textContent = 'Failed to load bank transactions.';
+      console.error(err);
+    }
+  }
+
+  async function loadMemberBalances() {
+    document.getElementById('balancesEmpty').textContent = 'Loading member balances...';
+    try {
+      const result = await callFunction('getBankMemberBalances');
+      allBalancesData = Array.isArray(result) ? result : [];
+      renderBalances(allBalancesData);
+    } catch (err) {
+      allBalancesData = [];
+      document.getElementById('balancesEmpty').textContent = 'Failed to load member balances.';
+      console.error(err);
+    }
+  }
+
+  async function submitTransaction(event) {
+    event.preventDefault();
+    const status = document.getElementById('formStatus');
+    status.textContent = ''; status.className = 'status';
+
+    const memberName = resolveMemberName();
+    const transactionType = document.getElementById('transactionType').value;
+    const amount = parseFormattedNumber(document.getElementById('amount').value);
+    const fee = Number(document.getElementById('fee').value) || 0;
+    const dateInput = document.getElementById('transactionDate').value;
+    const timestamp = dateInput ? dateInput + 'T00:00:00.000Z' : new Date().toISOString();
+
+    if (!memberName) { status.textContent = 'Please select a member or type a name.'; status.className = 'status err'; return; }
+    if (!(amount > 0)) { status.textContent = 'Amount must be greater than 0.'; status.className = 'status err'; return; }
+    const recipient = resolveRecipientName();
+    if (transactionType === 'transfer' && !recipient) { status.textContent = 'Please select or enter a recipient for the transfer.'; status.className = 'status err'; return; }
+
+    status.textContent = 'Saving...';
+    try {
+      const result = await callFunction(editingSheetRow ? 'updateBankTransaction' : 'addBankTransaction', [{
+        sheetRow: editingSheetRow,
+        memberName, timestamp, transactionType, amount, fee,
+        depositedBy: document.getElementById('depositedBy').value.trim(),
+        recipient,
+        remarks: document.getElementById('remarks').value.trim()
+      }]);
+      status.textContent = typeof result === 'string' ? result : 'Transaction recorded successfully.';
+      status.className = 'status ok';
+      document.getElementById('bankForm').reset();
+      editingSheetRow = null;
+      document.querySelector('#bankForm button[type="submit"]').textContent = 'Submit Transaction';
+      document.getElementById('fee').value = '0';
+      updateTransactionFields();
+      await Promise.all([loadTransactions(), loadMemberBalances()]);
+    } catch (err) {
+      status.textContent = 'Error: ' + err.message;
+      status.className = 'status err';
+    }
+  }
+
+  function switchBankSubtab(tabName) {
+    const showTransactions = tabName === 'transactions';
+    document.getElementById('transactionsTabBtn').classList.toggle('active', showTransactions);
+    document.getElementById('balancesTabBtn').classList.toggle('active', !showTransactions);
+    document.getElementById('transactionsPanel').classList.toggle('active', showTransactions);
+    document.getElementById('balancesPanel').classList.toggle('active', !showTransactions);
+  }
+
+  function renderBalances(items) {
+    const tbody = document.getElementById('balancesBody');
+    const empty = document.getElementById('balancesEmpty');
+    const totalBalance = items.reduce((sum, item) => sum + (Number(item.totalBalance) || 0), 0);
+    const totalOwed = items.reduce((sum, item) => sum + (Number(item.amountOwed) || 0), 0);
+    document.getElementById('totalBalance').textContent = formatNumber(totalBalance);
+    document.getElementById('totalOwed').textContent = formatNumber(totalOwed);
+    if (!items.length) {
+      tbody.innerHTML = '';
+      empty.textContent = 'No member balances found.';
+      return;
+    }
+    empty.textContent = '';
+    tbody.innerHTML = sortBalanceItems(items).map(item => {
+      const balance = Number(item.totalBalance) || 0;
+      const status = item.status || 'external';
+      return `<tr>
+        <td>${escapeHtml(item.memberName)}</td>
+        <td><span class="status-badge status-${escapeAttr(status)}">${escapeHtml(statusLabel(status))}</span></td>
+        <td class="${balance < 0 ? 'negative' : 'positive'}">${formatNumber(balance)}</td>
+        <td class="${Number(item.penaltiesTotal) > 0 ? 'negative' : ''}">${formatNumber(item.penaltiesTotal)}</td>
+        <td>${Number(item.transactionCount || 0)}</td>
+        <td>${escapeHtml(formatTimestamp(item.lastTimestamp))}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function sortBalanceItems(items) {
+    const direction = balanceSort.direction === 'asc' ? 1 : -1;
+    return items.slice().sort((left, right) => {
+      let leftValue = left[balanceSort.key];
+      let rightValue = right[balanceSort.key];
+      if (balanceSort.key === 'status') {
+        leftValue = statusLabel(leftValue || 'external');
+        rightValue = statusLabel(rightValue || 'external');
+      } else if (balanceSort.key === 'lastTimestamp') {
+        leftValue = leftValue ? new Date(leftValue).getTime() : 0;
+        rightValue = rightValue ? new Date(rightValue).getTime() : 0;
+      } else if (balanceSort.key !== 'memberName') {
+        leftValue = Number(leftValue) || 0;
+        rightValue = Number(rightValue) || 0;
+      } else {
+        leftValue = String(leftValue || '').toLowerCase();
+        rightValue = String(rightValue || '').toLowerCase();
+      }
+      if (leftValue < rightValue) return -1 * direction;
+      if (leftValue > rightValue) return 1 * direction;
+      return String(left.memberName || '').localeCompare(String(right.memberName || ''));
+    });
+  }
+
+  function sortBalances(key) {
+    if (balanceSort.key === key) {
+      balanceSort.direction = balanceSort.direction === 'asc' ? 'desc' : 'asc';
+    } else {
+      balanceSort = { key: key, direction: key === 'memberName' || key === 'status' ? 'asc' : 'desc' };
+    }
+    updateBalanceSortIndicators();
+    filterBalances();
+  }
+
+  function updateBalanceSortIndicators() {
+    document.querySelectorAll('[data-balance-sort]').forEach(button => {
+      const isActive = button.dataset.balanceSort === balanceSort.key;
+      button.textContent = button.textContent.replace(/ [▲▼]$/, '')
+        + (isActive ? (balanceSort.direction === 'asc' ? ' ▲' : ' ▼') : '');
+    });
+  }
+
+  function renderTransactions(items) {
+    const tbody = document.getElementById('transactionsBody');
+    const empty = document.getElementById('transactionsEmpty');
+    if (!items.length) {
+      tbody.innerHTML = '';
+      empty.textContent = 'No transactions found.';
+      return;
+    }
+    empty.textContent = '';
+    tbody.innerHTML = items.map(tx => {
+      const type = String(tx.transactionType || '').toLowerCase();
+      const typeClass = type === 'penalty' || type === 'withdrawal' ? 'negative' : 'positive';
+      return `<tr>
+        <td>${escapeHtml(tx.memberName)}</td>
+        <td>${escapeHtml(formatTimestamp(tx.timestamp))}</td>
+        <td class="${typeClass}">${escapeHtml(type || '-')}</td>
+        <td>${formatNumber(tx.amount)}</td>
+        <td>${Number(tx.fee || 0).toFixed(2)}%</td>
+        <td>${formatNumber(tx.balance)}</td>
+        <td>${escapeHtml(tx.depositedBy || '-')}</td>
+        <td>${escapeHtml(tx.recipient || '-')}</td>
+        <td>${escapeHtml(tx.reference || '-')}</td>
+        <td>${escapeHtml(tx.remarks || '-')}</td>
+        <td style="white-space:nowrap;"><button type="button" class="btn secondary edit-transaction-btn" data-sheet-row="${Number(tx.sheetRow)}" title="${isEventPenalty(tx) ? 'Change the amount (0 removes it)' : 'Edit'}">Edit</button> <button type="button" class="btn secondary remove-transaction-btn" data-sheet-row="${Number(tx.sheetRow)}" title="Remove">🗑</button></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function filterBalances() {
+    const text = document.getElementById('balancesFilterMember').value.toLowerCase().trim();
+    const status = document.getElementById('balancesFilterStatus').value;
+    let filtered = allBalancesData;
+    if (text) filtered = filtered.filter(item => (item.memberName || '').toLowerCase().includes(text));
+    if (status) filtered = filtered.filter(item => (item.status || 'external') === status);
+    renderBalances(filtered);
+  }
+
+  function filterTransactions() {
+    const text = document.getElementById('transactionsFilterMember').value.toLowerCase().trim();
+    const type = document.getElementById('transactionsFilterType').value;
+    let filtered = allTransactionsData;
+    if (text) {
+      filtered = filtered.filter(tx =>
+        (tx.memberName || '').toLowerCase().includes(text) ||
+        (tx.depositedBy || '').toLowerCase().includes(text) ||
+        (tx.recipient || '').toLowerCase().includes(text)
+      );
+    }
+    if (type) filtered = filtered.filter(tx => (tx.transactionType || '').toLowerCase() === type);
+    renderTransactions(filtered);
+  }
+
+  function editTransaction(sheetRow) {
+    const tx = allTransactionsData.find(item => Number(item.sheetRow) === Number(sheetRow));
+    if (!tx) return;
+    if (isEventPenalty(tx)) {
+      editEventPenalty(tx);
+      return;
+    }
+    editingSheetRow = tx.sheetRow;
+    const memberSelect = document.getElementById('memberName');
+    memberSelect.value = tx.memberName || '';
+    if (memberSelect.value !== (tx.memberName || '')) {
+      memberSelect.value = OTHER_MEMBER_VALUE;
+      document.getElementById('customMemberName').value = tx.memberName || '';
+    }
+    toggleCustomMemberRow();
+    document.getElementById('transactionType').value = tx.transactionType || 'deposit';
+    document.getElementById('amount').value = Number(tx.amount || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    document.getElementById('fee').value = tx.fee || 0;
+    document.getElementById('depositedBy').value = tx.depositedBy || '';
+    const recipient = document.getElementById('recipient');
+    recipient.value = tx.recipient || '';
+    if (recipient.value !== (tx.recipient || '')) {
+      recipient.value = OTHER_MEMBER_VALUE;
+      document.getElementById('customRecipientName').value = tx.recipient || '';
+    }
+    document.getElementById('remarks').value = tx.remarks || '';
+    document.getElementById('transactionDate').value = tx.timestamp ? String(tx.timestamp).substring(0, 10) : '';
+    document.querySelector('#bankForm button[type="submit"]').textContent = 'Update Transaction';
+    updateTransactionFields();
+    toggleCustomRecipientRow();
+    document.getElementById('formStatus').textContent = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Event penalties (Reference "Event Penalty: <event>") are changed through the event
+  // (changeAppliedPenalty), so the event's participation and a later Apply stay in step.
+  const EVENT_PENALTY_PREFIX = 'Event Penalty:';
+  function isEventPenalty(tx) { return String(tx.reference || '').indexOf(EVENT_PENALTY_PREFIX) === 0; }
+  function penaltyEventName(tx) { return String(tx.reference || '').slice(EVENT_PENALTY_PREFIX.length).trim(); }
+
+  function afterChange(msg) {
+    showToast(msg || 'Saved.', 'success');
+    loadTransactions();
+    loadMemberBalances();
+  }
+
+  async function changePenalty(tx, amount, status) {
+    try {
+      const r = await callFunction('changeAppliedPenalty', [penaltyEventName(tx), tx.memberName, amount, status || '']);
+      if (!r || !r.success) throw new Error((r && r.message) || 'The penalty could not be changed.');
+      afterChange(r.message);
+    } catch (err) {
+      showToast(err && err.message ? err.message : String(err), 'error');
+    }
+  }
+
+  function editEventPenalty(tx) {
+    const current = Number(tx.amount || 0);
+    const answer = prompt(`New penalty for ${tx.memberName} (event "${penaltyEventName(tx)}").\nCurrent: ${current.toLocaleString('en-US')}. Enter 0 to remove it.`, String(current));
+    if (answer === null) return;
+    const amount = parseFormattedNumber(answer);
+    if (isNaN(amount) || amount < 0) { showToast('Please enter an amount of 0 or more.', 'error'); return; }
+    if (amount === current) return;
+    changePenalty(tx, amount, amount > 0 ? 'Adjusted' : 'Waived');
+  }
+
+  async function removeTransaction(tx) {
+    const amountText = Number(tx.amount || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    if (isEventPenalty(tx)) {
+      if (!confirm(`Remove the penalty of ${amountText} for ${tx.memberName} (event "${penaltyEventName(tx)}")?\nIt is marked as waived on the event, so applying the event's penalties again keeps it removed.`)) return;
+      changePenalty(tx, 0, 'Waived');
+      return;
+    }
+    if (!confirm(`Remove this ${tx.transactionType || 'transaction'} of ${amountText} for ${tx.memberName}? This cannot be undone.`)) return;
+    try {
+      const msg = await callFunction('deleteBankTransaction', [{ sheetRow: tx.sheetRow, expected: { memberName: tx.memberName, amount: tx.amount } }]);
+      afterChange(msg);
+    } catch (err) {
+      showToast(err && err.message ? err.message : String(err), 'error');
+    }
+  }
+
+  function optionHtml(name) { return `<option value="${escapeAttr(name)}">${escapeHtml(name)}</option>`; }
+  function statusLabel(status) { return status === 'active' ? 'Active' : (status === 'former' ? 'Former' : 'External'); }
+  function formatNumber(value) { return Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function formatTimestamp(value) {
+    if (!value) return '-';
+    const parsed = new Date(value);
+    if (isNaN(parsed.getTime())) return String(value);
+    return parsed.toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
+  }
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str || '';
+    return div.innerHTML;
+  }
+  function escapeAttr(str) { return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function showToast(message, type) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = 'toast ' + (type || '');
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 3000);
+  }
+
+  document.addEventListener('click', event => {
+    const button = event.target.closest('.edit-transaction-btn');
+    if (button) editTransaction(button.dataset.sheetRow);
+    const removeButton = event.target.closest('.remove-transaction-btn');
+    if (removeButton) {
+      const tx = allTransactionsData.find(item => Number(item.sheetRow) === Number(removeButton.dataset.sheetRow));
+      if (tx) removeTransaction(tx);
+    }
+  });
+</script>
+</body>
+</html>
