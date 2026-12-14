@@ -20,4 +20,4 @@ https://legendssk7-db.ccc-hq.com/, address sk7legends.ccc-hq.com, colours kept a
 Still to do by hand:
 - DNS: a CNAME record sk7legends → ladyqwickske.github.io, then Pages on with custom domain sk7legends.ccc-hq.com.
 - Add https://sk7legends.ccc-hq.com as an authorized JavaScript origin on the Google sign-in client.
-- The Worker's ALLOWED_CLANS must be the in-game clan name the chest tracker sends.
+- The Worker's ALLOWED_CLANS must be "cCc Legends SK7" (the in-game name).

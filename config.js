@@ -223,7 +223,7 @@ window.GAS_WEB_APP_URL = window.CLOUDFLARE_WORKER_URL;
 // The clan is found by this site's Worker (above); "names" are the clan's names in the PC's
 // orchestrator.json, only used until the PC reports which database each clan uploads to.
 // { off: true } hides it.
-window.CHESTTRACKER_STATUS = { names: ["cCc Legends SK7", "cCc 276 Legends SK7", "cCc SK7 Legends"] };
+window.CHESTTRACKER_STATUS = { names: ["cCc Legends SK7"] };
 (function loadChestTrackerStatus() {
 	if (window.CHESTTRACKER_STATUS && window.CHESTTRACKER_STATUS.off) return;
 	var s = document.createElement('script');
