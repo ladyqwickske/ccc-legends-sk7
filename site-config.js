@@ -16,7 +16,7 @@ const SITE_CONFIG = {
 
 
   // Voltron access: tournament titles as troop targets on the Events page (the Worker's VOLTRON_ACCESS)
-  voltronAccess: false,
+  voltronAccess: true,
 
   // Authentication
   // Same Google sign-in client as the other cCc sites: add this site's address as an
